@@ -3,6 +3,8 @@ import './App.css';
 import { isApiEnabled, setAccessToken } from './api/client';
 import { addToCart, changeCartQuantity, deleteCartItem, fetchCart } from './api/cart';
 import { createOrder, payOrder } from './api/order';
+import { fetchProducts, mergeProducts } from './api/products';
+import { signatureCakesData, newProductsData } from './data/cakesData';
 import { addCartItem } from './utils/cart';
 import { getSizeOption } from './utils/price';
 import Header from './components/Header';
@@ -28,6 +30,14 @@ function App() {
   const [cartItems, setCartItems] = useState([]);
 
   const orderKeyRef = useRef(null);
+
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    if (!isApiEnabled()) return;
+    fetchProducts().then(setProducts).catch((error) => alert(error.message));
+  }, []);
+  const signatureCakes = mergeProducts(signatureCakesData, products);
+  const newCakes = mergeProducts(newProductsData, products);
 
   // 화면이 바뀌면 맨 위에서 시작한다
   const scrollRef = useRef(null);
@@ -191,12 +201,12 @@ function App() {
         
         {/* 홈 페이지 */}
         {currentPage === 'home' && (
-          <HomePage onCakeClick={handleCakeClick} onPageChange={setCurrentPage} />
+          <HomePage signatureCakes={signatureCakes} newCakes={newCakes} onCakeClick={handleCakeClick} onPageChange={setCurrentPage} />
         )}
 
         {/* 시그니처 페이지 */}
         {currentPage === 'signature' && (
-          <SignaturePage onCakeClick={handleCakeClick} />
+          <SignaturePage cakes={signatureCakes} onCakeClick={handleCakeClick} />
         )}
 
         {/* 이벤트 페이지 */}

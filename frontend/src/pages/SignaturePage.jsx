@@ -1,14 +1,13 @@
 import React from 'react';
 import './HomePage.css';
 import ProductInfo from '../components/ProductInfo';
-import { signatureCakesData } from '../data/cakesData';
 
-const SignaturePage = ({ onCakeClick }) => {
+const SignaturePage = ({ cakes, onCakeClick }) => {
 
   return (
     <div className="signature-page">
       <div className="cake-grid grid-2 grid">
-          {signatureCakesData.map((category, index) => (
+          {cakes.map((category, index) => (
             <div key={index} className="category-item " onClick={()=> onCakeClick(category)}>
               <div className="category-image flex-center" style={{ background: category.color }}>
                 <img src={category.image} alt={category.title} loading="lazy" />

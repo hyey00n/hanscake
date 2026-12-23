@@ -16,7 +16,7 @@ function ProductInfo({ cake }) {
         <span className="category-sale">{cake.originalPrice.toLocaleString()}원</span>
         <span className="category-price">{cake.price.toLocaleString()}원</span>
       </div>
-      <span className="category-badge">무료배송</span>
+      <span className="category-badge">{cake.soldOut ? '품절' : '무료배송'}</span>
     </div>
   );
 }
