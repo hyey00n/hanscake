@@ -1,5 +1,6 @@
 package com.caperie.auth;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import com.caperie.common.error.BusinessException;
 import com.caperie.common.error.ErrorCode;
 import com.caperie.member.Member;
@@ -23,6 +24,11 @@ public class AuthService {
             throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
         }
         String passwordHash = passwordEncoder.encode(request.password());
-        return memberRepository.save(new Member(request.email(), passwordHash, request.name())).getId();
+        try {
+            return memberRepository.save(new Member(request.email(), passwordHash, request.name())).getId();
+        } catch (DataIntegrityViolationException e) {
+            // 위의 확인을 동시에 통과한 요청은 UNIQUE 제약에서 걸린다.
+            throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
+        }
     }
 }
