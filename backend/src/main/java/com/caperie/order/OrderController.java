@@ -43,6 +43,12 @@ public class OrderController {
         return orderService.findAll(memberId, page);
     }
 
+    @PostMapping("/{orderNumber}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@LoginMember Long memberId, @PathVariable String orderNumber) {
+        orderService.cancel(memberId, orderNumber);
+    }
+
     public record CreateOrderResponse(String orderNumber) {
     }
 }
