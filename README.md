@@ -17,7 +17,7 @@
 | 주문/결제 | 배송 정보 입력, 결제 수단 선택, 약관 동의 화면 |
 | 기타 | 로그인, 이벤트, 알림, 마이페이지 화면 |
 
-로그인과 결제는 서버 연동 없이 화면으로만 구성했습니다. 백엔드는 프로젝트 뼈대만 만든 상태이고, API는 아직 없습니다.
+로그인과 결제는 서버 연동 없이 화면으로만 구성했습니다. 백엔드 API는 따로 개발 중이며 아직 화면과 연결하지 않았습니다.
 
 ## 기술 스택
 
@@ -70,13 +70,27 @@ JDK 21과 Docker가 필요합니다.
 
 ```bash
 cd backend
-cp .env.example .env        # .env의 비밀번호를 원하는 값으로 변경
+cp .env.example .env        # .env의 비밀번호와 JWT_SECRET을 채움
 docker compose up -d
 set -a; source .env; set +a
 ./gradlew bootRun
 ```
 
 테스트는 MySQL을 켠 상태에서 `./gradlew test`로 실행합니다. 개발용과 분리된 `caperie_test` DB를 자동으로 만들어 씁니다.
+
+### API
+
+| 메서드 | 경로 | 로그인 | 설명 |
+|---|---|---|---|
+| GET | `/api/v1/products`, `/api/v1/products/{id}` | | 상품 목록(조건 조회), 상세 |
+| GET | `/api/v1/brands` | | 브랜드 목록 |
+| POST | `/api/v1/auth/signup`, `/api/v1/auth/login` | | 회원가입, 로그인 |
+| GET | `/api/v1/members/me` | 필요 | 내 정보 |
+| GET | `/api/v1/cart` | 필요 | 장바구니 조회 |
+| POST / PATCH / DELETE | `/api/v1/cart/items`, `/api/v1/cart/items/{id}` | 필요 | 담기, 수량 변경, 삭제 |
+| POST | `/api/v1/orders` | 필요 | 주문 생성 (`Idempotency-Key` 헤더 필요) |
+| GET | `/api/v1/orders`, `/api/v1/orders/{orderNumber}` | 필요 | 주문 목록, 상세 |
+| POST | `/api/v1/orders/{orderNumber}/cancel` | 필요 | 주문 취소 |
 
 ## 트러블슈팅
 
@@ -88,18 +102,19 @@ set -a; source .env; set +a
 - **해결:** 담기 호출을 한 번으로 합치고, 원본을 바꾸지 않고 새 배열을 돌려주는 `addCartItem`으로 분리했습니다.
 - **결과:** 같은 상품을 두 번 구매하면 수량이 2가 되는지 테스트로 확인합니다.
 
-### 백엔드에서 검증할 문제 (예정)
+### 백엔드에서 재현하고 해결한 문제
 
-아직 재현하거나 해결하지 않은 항목입니다. 구현하면서 재현 방법과 수정 전후 결과를 기록합니다.
+MySQL 8.0에서 동시 요청 테스트로 재현하고, 같은 테스트로 해결을 확인했습니다. 원인과 과정은 이슈와 연결된 PR에 있습니다.
 
-| 문제 | 해결 방향 | 이슈 |
-|---|---|---|
-| 재고 1개에 동시 주문이 몰리면 초과 판매 | 조건부 UPDATE, 락 방식 비교 | [#9](https://github.com/hyey00n/hanscake/issues/9) |
-| 연속 클릭으로 주문이 중복 생성 | 멱등성 키, UNIQUE 제약 | [#13](https://github.com/hyey00n/hanscake/issues/13) |
-| 결제사 응답이 느리면 DB 커넥션 고갈 | 외부 호출을 트랜잭션 밖으로 분리 | [#19](https://github.com/hyey00n/hanscake/issues/19) |
-| 상품 목록 조회의 N+1 쿼리 | fetch join, batch size | [#22](https://github.com/hyey00n/hanscake/issues/22) |
+| 문제 | 수정 전 | 수정 후 | 해결 | 이슈 |
+|---|---|---|---|---|
+| 재고 1개를 100명이 동시에 구매 | 10건 판매 | 1건 판매 | 조건부 UPDATE | [#9](https://github.com/hyey00n/hanscake/issues/9) |
+| 같은 상품을 10명이 동시에 주문 | 8건 데드락 | 모두 성공 | 재고를 먼저 차감 | [#12](https://github.com/hyey00n/hanscake/issues/12) |
+| 같은 주문을 동시에 5번 전송 | 주문 5건 | 주문 1건 | 멱등성 키 | [#13](https://github.com/hyey00n/hanscake/issues/13) |
+| 3개 주문을 동시에 5번 취소 | 재고 20 → 32 | 20 유지 | 조건부 상태 변경 | [#15](https://github.com/hyey00n/hanscake/issues/15) |
+| 상품 21개 목록 조회 | 쿼리 29번 | 쿼리 2번 | EntityGraph, BatchSize | [#22](https://github.com/hyey00n/hanscake/issues/22) |
 
-전체 목록은 [트러블슈팅 이슈](https://github.com/hyey00n/hanscake/issues?q=label%3A트러블슈팅)에 있습니다.
+아직 재현하지 않은 항목은 이슈 제목에 `[예상]`으로 표시했습니다. 전체 목록은 [트러블슈팅 이슈](https://github.com/hyey00n/hanscake/issues?q=label%3A트러블슈팅)에 있습니다.
 
 ## 배포
 
