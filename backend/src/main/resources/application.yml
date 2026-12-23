@@ -11,6 +11,14 @@ spring:
       # 스키마를 코드가 마음대로 바꾸지 않게 한다.
       ddl-auto: none
     open-in-view: false
+    properties:
+      # 서버와 DB의 시간대가 달라도 항상 UTC로 저장한다.
+      hibernate.jdbc.time_zone: UTC
 
 server:
   port: ${SERVER_PORT:8080}
+
+jwt:
+  # 토큰 서명용 비밀 문자열(32바이트 이상). 기본값을 두지 않아 설정을 빠뜨리면 서버가 뜨지 않는다.
+  secret: ${JWT_SECRET:}
+  validity: 1h

@@ -16,8 +16,8 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public List<ProductSummaryResponse> findAll() {
-        return productRepository.findAllByOrderById().stream().map(ProductSummaryResponse::from).toList();
+    public List<ProductSummaryResponse> search(String category, Long brandId, String badge) {
+        return productRepository.search(category, brandId, badge).stream().map(ProductSummaryResponse::from).toList();
     }
 
     public ProductDetailResponse findById(Long id) {

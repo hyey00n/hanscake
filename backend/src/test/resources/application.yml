@@ -8,3 +8,10 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
+    properties:
+      # 서버와 DB의 시간대가 달라도 항상 UTC로 저장한다.
+      hibernate.jdbc.time_zone: UTC
+
+jwt:
+  secret: test-only-secret-test-only-secret-1234
+  validity: 1h
