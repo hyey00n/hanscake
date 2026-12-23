@@ -1,0 +1,26 @@
+package com.caperie.common.error;
+
+import org.springframework.http.HttpStatus;
+
+/** 화면이 구분해야 하는 에러 종류. 기능을 만들 때 필요한 값만 추가한다. */
+public enum ErrorCode {
+
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값을 확인해주세요."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해주세요.");
+
+    private final HttpStatus status;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String message() {
+        return message;
+    }
+}
