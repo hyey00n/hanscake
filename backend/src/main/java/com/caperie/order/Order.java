@@ -1,7 +1,5 @@
 package com.caperie.order;
 
-import com.caperie.common.error.BusinessException;
-import com.caperie.common.error.ErrorCode;
 import com.caperie.product.ProductOption;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
@@ -65,13 +63,6 @@ public class Order {
 
     public void addItem(ProductOption option, int quantity) {
         items.add(new OrderItem(this, option, quantity));
-    }
-
-    public void cancel() {
-        if (status != OrderStatus.PENDING) {
-            throw new BusinessException(ErrorCode.CANNOT_CANCEL);
-        }
-        status = OrderStatus.CANCELED;
     }
 
     public Long getId() {

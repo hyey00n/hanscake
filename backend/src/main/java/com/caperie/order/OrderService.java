@@ -1,5 +1,6 @@
 package com.caperie.order;
 
+import java.util.List;
 import com.caperie.product.StockItem;
 import com.caperie.product.StockService;
 import org.springframework.data.domain.PageRequest;
@@ -56,10 +57,14 @@ public class OrderService {
     public void cancel(Long memberId, String orderNumber) {
         Order order = orderRepository.findByOrderNumberAndMemberId(orderNumber, memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
-        order.cancel();
-        stockService.increaseAll(order.getItems().stream()
+        List<StockItem> stockItems = order.getItems().stream()
                 .map(item -> new StockItem(item.getProductOptionId(), item.getQuantity()))
-                .toList());
+                .toList();
+        // 상태를 바꾼 요청만 재고를 되돌린다.
+        if (orderRepository.changeStatus(order.getId(), OrderStatus.PENDING, OrderStatus.CANCELED) == 0) {
+            throw new BusinessException(ErrorCode.CANNOT_CANCEL);
+        }
+        stockService.increaseAll(stockItems);
     }
 
     private Optional<String> findOrderNumber(Long memberId, String idempotencyKey) {
