@@ -1,5 +1,8 @@
 package com.caperie.order;
 
+import com.caperie.common.error.BusinessException;
+import com.caperie.common.error.ErrorCode;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +27,14 @@ public class OrderService {
                 return findOrderNumber(memberId, idempotencyKey).orElseThrow(() -> e);
             }
         });
+    }
+
+    /** 주문번호를 알아도 본인 주문이 아니면 없는 것으로 응답한다. */
+    @Transactional(readOnly = true)
+    public OrderResponse find(Long memberId, String orderNumber) {
+        return orderRepository.findByOrderNumberAndMemberId(orderNumber, memberId)
+                .map(OrderResponse::from)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
     }
 
     private Optional<String> findOrderNumber(Long memberId, String idempotencyKey) {
