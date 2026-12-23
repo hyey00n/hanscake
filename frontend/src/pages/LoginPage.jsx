@@ -1,20 +1,48 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import './LoginPage.css';
+import { isApiEnabled } from '../api/client';
+import { login, signup } from '../api/auth';
 
 const LoginPage = ({ onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
-    password: ''
+    password: '',
+    name: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.email && formData.password) {
-      onLogin();
-    } else {
+    if (!formData.email || !formData.password) {
       alert('이메일과 비밀번호를 입력해주세요.');
+      return;
+    }
+    try {
+      if (isApiEnabled()) {
+        if (isSignup) await signup(formData);
+        await login(formData);
+      }
+      onLogin();
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  const handleSocialLogin = () => {
+    if (isApiEnabled()) {
+      alert('소셜 로그인은 준비 중입니다.');
+      return;
+    }
+    onLogin();
+  };
+
+  const handleSignupLink = () => {
+    if (isApiEnabled()) {
+      setIsSignup(!isSignup);
+    } else {
+      alert('회원가입은 준비 중입니다.');
     }
   };
 
@@ -57,6 +85,21 @@ const LoginPage = ({ onLogin }) => {
             </div>
           </div>
 
+          {isSignup && (
+            <div className="form-group">
+              <label>이름</label>
+              <div className="input-with-icon">
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  placeholder="이름을 입력하세요"
+                  required
+                />
+              </div>
+            </div>
+          )}
+
           <div className="form-options">
             <button type="button" className="link-btn">
               비밀번호 찾기
@@ -64,7 +107,7 @@ const LoginPage = ({ onLogin }) => {
           </div>
 
           <button type="submit" className="login-btn">
-            로그인
+            {isSignup ? '회원가입' : '로그인'}
           </button>
         </form>
 
@@ -78,32 +121,32 @@ const LoginPage = ({ onLogin }) => {
           <button
             type="button"
             className="social-btn kakao"
-            onClick={onLogin}
+            onClick={handleSocialLogin}
           >
           </button>
           <button
             type="button"
             className="social-btn naver"
-            onClick={onLogin}
+            onClick={handleSocialLogin}
           >
           </button>
           <button
             type="button"
             className="social-btn google"
-            onClick={onLogin}
+            onClick={handleSocialLogin}
           >
           </button>
         </div>
 
         {/* Signup Link */}
         <div className="signup-link">
-          <span>아직 회원이 아니신가요?</span>
+          <span>{isSignup ? '이미 회원이신가요?' : '아직 회원이 아니신가요?'}</span>
           <button
             type="button"
             className="link-btn"
-            onClick={() => alert('회원가입은 준비 중입니다.')}
+            onClick={handleSignupLink}
           >
-            회원가입
+            {isSignup ? '로그인' : '회원가입'}
           </button>
         </div>
       </div>
