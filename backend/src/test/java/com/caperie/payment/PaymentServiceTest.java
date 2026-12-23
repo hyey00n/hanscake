@@ -1,9 +1,18 @@
 package com.caperie.payment;
 
+import com.caperie.product.ProductService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -37,6 +46,9 @@ class PaymentServiceTest {
 
     @Autowired
     JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    ProductService productService;
 
     @MockitoBean
     PaymentGateway paymentGateway;
@@ -74,6 +86,41 @@ class PaymentServiceTest {
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.AMOUNT_MISMATCH));
         verify(paymentGateway, never()).approve(any(), any(), anyInt());
         assertThat(status(orderNumber)).isEqualTo("PENDING");
+    }
+
+    @Test
+    void 결제사가_느려도_상품_조회는_기다리지_않는다() throws Exception {
+        int payments = 20;
+        CountDownLatch gatewayCalled = new CountDownLatch(10);
+        doAnswer(invocation -> {
+            gatewayCalled.countDown();
+            Thread.sleep(1000);
+            return null;
+        }).when(paymentGateway).approve(any(), any(), anyInt());
+        List<String> orderNumbers = new ArrayList<>();
+        for (int i = 0; i < payments; i++) {
+            orderNumbers.add(newOrder("key" + i));
+        }
+
+        try (ExecutorService executor = Executors.newFixedThreadPool(payments)) {
+            List<Future<?>> results = new ArrayList<>();
+            for (String orderNumber : orderNumbers) {
+                results.add(executor.submit(() -> paymentService.confirm(memberId,
+                        new ConfirmPaymentRequest("pay-" + orderNumber, orderNumber, 72_000))));
+            }
+            assertThat(gatewayCalled.await(5, TimeUnit.SECONDS)).isTrue();
+
+            long start = System.nanoTime();
+            productService.search(null, null, null);
+            long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+
+            for (Future<?> result : results) {
+                result.get();
+            }
+            System.out.println("RESULT search=" + elapsedMillis + "ms paid=" + paymentCount());
+            assertThat(paymentCount()).isEqualTo(payments);
+            assertThat(elapsedMillis).isLessThan(500);
+        }
     }
 
     private String newOrder(String key) {
