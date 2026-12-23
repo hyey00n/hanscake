@@ -1,5 +1,6 @@
 package com.caperie.cart;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,5 +39,11 @@ public class CartController {
     public void changeQuantity(@LoginMember Long memberId, @PathVariable Long itemId,
                                @Valid @RequestBody ChangeQuantityRequest request) {
         cartService.changeQuantity(memberId, itemId, request.quantity());
+    }
+
+    @DeleteMapping("/items/{itemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@LoginMember Long memberId, @PathVariable Long itemId) {
+        cartService.remove(memberId, itemId);
     }
 }
