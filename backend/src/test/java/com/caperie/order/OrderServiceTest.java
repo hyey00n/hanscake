@@ -1,5 +1,12 @@
 package com.caperie.order;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -69,6 +76,34 @@ class OrderServiceTest {
         assertThat(orderCount()).isZero();
         assertThat(stock()).isEqualTo(20);
         assertThat(cartService.find(memberId).items()).hasSize(1);
+    }
+
+    @Test
+    void 열_명이_같은_상품을_동시에_주문해도_모두_성공한다() throws Exception {
+        List<Callable<String>> orders = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            Long buyerId = newMember("buyer" + i + "@example.com");
+            CreateOrderRequest request = cartOrder(buyerId, 1);
+            orders.add(() -> orderService.create(buyerId, request));
+        }
+
+        assertThat(runTogether(orders)).containsOnly("OK");
+        assertThat(stock()).isEqualTo(10);
+    }
+
+    private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
+        CyclicBarrier barrier = new CyclicBarrier(tasks.size());
+        try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
+            return executor.invokeAll(tasks.stream().map(task -> (Callable<String>) () -> {
+                barrier.await();
+                try {
+                    task.call();
+                    return "OK";
+                } catch (RuntimeException e) {
+                    return e.getClass().getSimpleName();
+                }
+            }).toList()).stream().map(Future::resultNow).toList();
+        }
     }
 
     private Long newMember(String email) {
