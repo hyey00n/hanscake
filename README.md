@@ -1,70 +1,61 @@
-# Getting Started with Create React App
+# 카페리 (Caperie)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+케이크, 타르트, 무스 등 홀디저트를 둘러보고 주문하는 흐름을 구현한 **모바일 웹 형태의 디저트 마켓플레이스**입니다.
 
-## Available Scripts
+> 포트폴리오용 프로젝트입니다. 실제 서비스가 아니며, 상품·가격·후기 등의 데이터는 예시입니다.
 
-In the project directory, you can run:
+**배포 주소:** https://hyey00n.github.io/hanscake/
 
-### `npm start`
+## 주요 화면
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| 화면 | 내용 |
+|---|---|
+| 홈 | 메인 배너, 브랜드관, 무료배송 상품, 신상품 목록 |
+| 시그니처 | 시그니처 케이크 모아보기 |
+| 상품 상세 | 사이즈·수량 선택, 상품정보와 후기 탭, 관련 상품 |
+| 장바구니 | 수량 변경, 삭제, 배송비 계산 (5만 원 이상 무료) |
+| 주문/결제 | 배송 정보 입력, 결제 수단 선택, 약관 동의 화면 |
+| 기타 | 로그인, 이벤트, 알림, 마이페이지 화면 |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+로그인과 결제는 서버 연동 없이 화면으로만 구성했습니다.
 
-### `npm test`
+## 기술 스택
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- React 19 (Create React App)
+- CSS
+- lucide-react (아이콘)
+- GitHub Actions, GitHub Pages (자동 배포)
 
-### `npm run build`
+## 폴더 구조
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+src/
+├── assets/       # 이미지, SVG
+├── components/   # Header, BottomNav
+├── data/         # 상품 데이터
+├── pages/        # 화면별 컴포넌트
+└── App.js        # 화면 전환, 장바구니 상태 관리
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 실행 방법
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+git clone https://github.com/hyey00n/hanscake.git
+cd hanscake
+npm install
+npm start
+```
 
-### `npm run eject`
+브라우저에서 http://localhost:3000 으로 접속합니다.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 배포
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`main` 브랜치에 푸시하면 GitHub Actions가 빌드한 뒤 GitHub Pages에 배포합니다.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 개선 예정
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- 로그인 성공 처리와 로그인 상태 반영
+- 결제 버튼과 입력값 검증 연결
+- 구매하기 시 장바구니 중복 추가 수정
+- 할인율 자동 계산
+- React Router 적용
