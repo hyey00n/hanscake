@@ -24,6 +24,11 @@ public class AuthController {
         return new SignupResponse(authService.signup(request));
     }
 
+    @PostMapping("/login")
+    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
+
     public record SignupResponse(Long memberId) {
     }
 }
