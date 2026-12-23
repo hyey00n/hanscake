@@ -1,5 +1,6 @@
 package com.caperie.order;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -89,6 +90,17 @@ class OrderServiceTest {
 
         assertThat(runTogether(orders)).containsOnly("OK");
         assertThat(stock()).isEqualTo(10);
+    }
+
+    @Test
+    void 같은_주문을_동시에_여러_번_보내도_한_건만_만들어진다() throws Exception {
+        CreateOrderRequest request = cartOrder(memberId, 1);
+
+        List<String> results = runTogether(Collections.nCopies(5, () -> orderService.create(memberId, request)));
+
+        assertThat(orderCount()).isEqualTo(1);
+        assertThat(stock()).isEqualTo(19);
+        assertThat(results).containsOnly("OK");
     }
 
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
