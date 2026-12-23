@@ -3,9 +3,8 @@ import { ChevronRight, Heart } from 'lucide-react';
 import './HomePage.css';
 import ProductInfo from '../components/ProductInfo';
 import useDragScroll from '../hooks/useDragScroll';
-import { signatureCakesData, newProductsData } from '../data/cakesData';
 
-const HomePage = ({ onCakeClick, onPageChange }) => {
+const HomePage = ({ signatureCakes, newCakes, onCakeClick, onPageChange }) => {
   const brandListRef = useDragScroll();
   const categoryListRef = useDragScroll();
 
@@ -52,7 +51,7 @@ const HomePage = ({ onCakeClick, onPageChange }) => {
           </button>
         </ul>
         <ul className="category-scroll" ref={categoryListRef}>
-          {signatureCakesData.map((category, index) => (
+          {signatureCakes.map((category, index) => (
             <div key={index} className="category-item" onClick={()=> onCakeClick(category)}>
               <div className="category-image flex-center" style={{ background: category.color }}>
                 <img src={category.image} alt={category.title} loading="lazy" />
@@ -71,7 +70,7 @@ const HomePage = ({ onCakeClick, onPageChange }) => {
           </button>
         </div>
         <div className="cake-grid flex-column">
-          {newProductsData.map((cake) => (
+          {newCakes.map((cake) => (
             <div 
               key={cake.id} className="cake-card flex-row" onClick={() => onCakeClick(cake)}>
               {cake.badge && <span className={`badge ${cake.badge}`}>
