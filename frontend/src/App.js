@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
+import { isApiEnabled, setAccessToken } from './api/client';
+import { addToCart, changeCartQuantity, deleteCartItem, fetchCart } from './api/cart';
 import { addCartItem } from './utils/cart';
 import { getSizeOption } from './utils/price';
 import Header from './components/Header';
@@ -54,8 +56,40 @@ function App() {
     }
   };
 
-  // 상세 화면에서 고른 상품을 장바구니에 담기
-  const addSelectedCake = () => {
+  // 서버 요청의 오류를 알리고, 로그인이 필요하면 로그인 화면으로 보낸다
+  const runRequest = async (action) => {
+    try {
+      await action();
+      return true;
+    } catch (error) {
+      if (error.status === 401) {
+        setAccessToken(null);
+        setIsLoggedIn(false);
+        setCurrentPage('login');
+      }
+      alert(error.message);
+      return false;
+    }
+  };
+
+  // 장바구니를 바꾸는 요청을 보내고 서버의 최신 상태를 다시 받는다
+  const updateServerCart = (action) =>
+    runRequest(async () => {
+      await action();
+      setCartItems(await fetchCart());
+    });
+
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    setCurrentPage('home');
+    if (isApiEnabled()) runRequest(async () => setCartItems(await fetchCart()));
+  };
+
+  // 상세 화면에서 고른 상품을 장바구니에 담기. 담았으면 true를 돌려준다
+  const addSelectedCake = async () => {
+    if (isApiEnabled()) {
+      return updateServerCart(() => addToCart(selectedCake.id, selectedSize, quantity));
+    }
     const cartItem = {
       id: selectedCake.id,
       name: selectedCake.name,
@@ -67,23 +101,26 @@ function App() {
       quantity,
     };
     setCartItems((prev) => addCartItem(prev, cartItem));
+    return true;
   };
 
-  const handleAddToCart = () => {
-    addSelectedCake();
-    alert('장바구니에 추가되었습니다!');
+  const handleAddToCart = async () => {
+    if (await addSelectedCake()) alert('장바구니에 추가되었습니다!');
   };
 
   // 바로 구매: 담고 장바구니로 이동
-  const handleBuyNow = () => {
-    addSelectedCake();
-    setCurrentPage('cart');
+  const handleBuyNow = async () => {
+    if (await addSelectedCake()) setCurrentPage('cart');
   };
 
   // 장바구니 수량 변경
   const updateCartQuantity = (itemId, selectedSize, newQuantity) => {
     if (newQuantity < 1) return;
-    
+    if (isApiEnabled()) {
+      updateServerCart(() => changeCartQuantity(itemId, newQuantity));
+      return;
+    }
+
     const updatedCart = cartItems.map((item) =>
       item.id === itemId && item.selectedSize === selectedSize
         ? { ...item, quantity: newQuantity }
@@ -94,6 +131,10 @@ function App() {
 
   // 장바구니 아이템 삭제
   const removeFromCart = (itemId, selectedSize) => {
+    if (isApiEnabled()) {
+      updateServerCart(() => deleteCartItem(itemId));
+      return;
+    }
     setCartItems(cartItems.filter(
       (item) => !(item.id === itemId && item.selectedSize === selectedSize)
     ));
@@ -155,10 +196,7 @@ function App() {
 
         {/* 로그인 페이지 */}
         {currentPage === 'login' && (
-          <LoginPage onLogin={() => {
-            setIsLoggedIn(true);
-            setCurrentPage('home');
-          }} />
+          <LoginPage onLogin={handleLogin} />
         )}
 
         {/* 상세 페이지 */}
