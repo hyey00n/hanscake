@@ -8,3 +8,7 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
+
+jwt:
+  secret: test-only-secret-test-only-secret-1234
+  validity: 1h
