@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: caperie
+  datasource:
+    # 접속 정보는 환경변수로 받는다. 값은 .env 파일에 둔다(저장소에 올리지 않는다).
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:caperie}?characterEncoding=UTF-8
+    username: ${DB_USER:caperie}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      # 스키마를 코드가 마음대로 바꾸지 않게 한다.
+      ddl-auto: none
+    open-in-view: false
+
+server:
+  port: ${SERVER_PORT:8080}

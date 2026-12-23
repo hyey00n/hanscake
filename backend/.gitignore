@@ -1,0 +1,19 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# 빌드 결과
+.gradle/
+build/
+out/
+bin/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
