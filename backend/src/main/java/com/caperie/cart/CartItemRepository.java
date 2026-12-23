@@ -27,4 +27,9 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
     @EntityGraph(attributePaths = "productOption.product")
     List<CartItem> findByMemberIdAndIdIn(Long memberId, Collection<Long> ids);
+
+    /** 실제로 지운 개수를 돌려준다. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from CartItem c where c.memberId = :memberId and c.id in :ids")
+    int deleteMine(Long memberId, Collection<Long> ids);
 }
