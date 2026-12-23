@@ -148,6 +148,19 @@ class OrderServiceTest {
         assertThat(orderService.findAll(memberId, 1).orders()).hasSize(2);
     }
 
+    @Test
+    void 취소를_동시에_여러_번_눌러도_재고는_한_번만_복구된다() throws Exception {
+        String orderNumber = orderService.create(memberId, "key", cartOrder(memberId, 3));
+
+        List<String> results = runTogether(Collections.nCopies(5, () -> {
+            orderService.cancel(memberId, orderNumber);
+            return null;
+        }));
+
+        assertThat(stock()).isEqualTo(20);
+        assertThat(results).containsOnlyOnce("OK");
+    }
+
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
         CyclicBarrier barrier = new CyclicBarrier(tasks.size());
         try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
