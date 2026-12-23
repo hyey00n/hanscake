@@ -30,4 +30,14 @@ public class CartService {
     public CartResponse find(Long memberId) {
         return CartResponse.from(cartItemRepository.findByMemberIdOrderById(memberId));
     }
+
+    public void changeQuantity(Long memberId, Long itemId, int quantity) {
+        findMine(memberId, itemId).changeQuantity(quantity);
+    }
+
+    /** 다른 회원의 항목이면 있는지도 알려주지 않고 없는 것으로 응답한다. */
+    private CartItem findMine(Long memberId, Long itemId) {
+        return cartItemRepository.findByIdAndMemberId(itemId, memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CART_ITEM_NOT_FOUND));
+    }
 }
