@@ -23,7 +23,7 @@ class ProductQueryCountTest {
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         statistics.clear();
 
-        productService.findAll();
+        productService.search(null, null, null);
 
         // 목록과 브랜드 1번 + 옵션 IN 쿼리 1번 (수정 전 29번)
         assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);

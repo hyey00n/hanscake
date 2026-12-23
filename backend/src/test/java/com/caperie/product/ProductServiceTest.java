@@ -18,7 +18,7 @@ class ProductServiceTest {
 
     @Test
     void 상품_목록을_브랜드_이름과_함께_조회한다() {
-        List<ProductSummaryResponse> products = productService.findAll();
+        List<ProductSummaryResponse> products = productService.search(null, null, null);
 
         assertThat(products).hasSize(21);
         assertThat(products.get(0).brand()).isEqualTo("투썸플레이스");
@@ -39,5 +39,12 @@ class ProductServiceTest {
         assertThatThrownBy(() -> productService.findById(9999L))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.PRODUCT_NOT_FOUND));
+    }
+
+    @Test
+    void 카테고리와_브랜드_조건을_함께_적용한다() {
+        assertThat(productService.search("타르트", null, null)).hasSize(8);
+        assertThat(productService.search(null, null, "new")).hasSize(5);
+        assertThat(productService.search("타르트", null, "new")).hasSize(3);
     }
 }
