@@ -1,5 +1,6 @@
 package com.caperie.auth;
 
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -27,6 +28,9 @@ class AuthServiceTest {
 
     @Autowired
     MemberRepository memberRepository;
+
+    @Autowired
+    JwtDecoder jwtDecoder;
 
     @AfterEach
     void cleanUp() {
@@ -70,6 +74,27 @@ class AuthServiceTest {
 
             assertThat(results).containsExactly("DUPLICATE_EMAIL", "DUPLICATE_EMAIL", "DUPLICATE_EMAIL",
                     "DUPLICATE_EMAIL", "OK");
+        }
+    }
+
+    @Test
+    void 로그인하면_회원_ID가_담긴_토큰을_받는다() {
+        Long memberId = authService.signup(REQUEST);
+
+        TokenResponse token = authService.login(new LoginRequest(REQUEST.email(), REQUEST.password()));
+
+        assertThat(jwtDecoder.decode(token.accessToken()).getSubject()).isEqualTo(memberId.toString());
+    }
+
+    @Test
+    void 비밀번호가_틀려도_이메일이_없어도_같은_에러로_응답한다() {
+        authService.signup(REQUEST);
+
+        for (LoginRequest wrong : List.of(new LoginRequest(REQUEST.email(), "wrong-password"),
+                new LoginRequest("none@example.com", REQUEST.password()))) {
+            assertThatThrownBy(() -> authService.login(wrong))
+                    .isInstanceOfSatisfying(BusinessException.class,
+                            e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.LOGIN_FAILED));
         }
     }
 }
