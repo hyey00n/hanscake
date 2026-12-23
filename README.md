@@ -29,21 +29,24 @@
 ## 폴더 구조
 
 ```
-src/
-├── assets/       # banners, brands, cakes, icons
-├── components/   # Header, BottomNav, ProductInfo
-├── data/         # 상품 데이터
-├── hooks/        # useDragScroll
-├── pages/        # 화면별 컴포넌트
-├── utils/        # 가격, 장바구니 계산
-└── App.js        # 화면 전환, 상태 관리
+hanscake
+└── frontend/          # React 화면
+    ├── public/
+    └── src/
+        ├── assets/       # banners, brands, cakes, icons
+        ├── components/   # Header, BottomNav, ProductInfo
+        ├── data/         # 상품 데이터
+        ├── hooks/        # useDragScroll
+        ├── pages/        # 화면별 컴포넌트
+        ├── utils/        # 가격, 장바구니 계산
+        └── App.js        # 화면 전환, 상태 관리
 ```
 
 ## 실행 방법
 
 ```bash
 git clone https://github.com/hyey00n/hanscake.git
-cd hanscake
+cd hanscake/frontend
 npm install
 npm start
 ```
@@ -52,7 +55,7 @@ npm start
 
 ## 배포
 
-`main` 브랜치에 푸시하면 GitHub Actions가 빌드한 뒤 GitHub Pages에 배포합니다.
+`main` 브랜치의 `frontend/`가 바뀌면 GitHub Actions가 빌드한 뒤 GitHub Pages에 배포합니다.
 
 ## 개선 예정
 
