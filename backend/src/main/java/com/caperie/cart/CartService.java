@@ -35,6 +35,10 @@ public class CartService {
         findMine(memberId, itemId).changeQuantity(quantity);
     }
 
+    public void remove(Long memberId, Long itemId) {
+        cartItemRepository.delete(findMine(memberId, itemId));
+    }
+
     /** 다른 회원의 항목이면 있는지도 알려주지 않고 없는 것으로 응답한다. */
     private CartItem findMine(Long memberId, Long itemId) {
         return cartItemRepository.findByIdAndMemberId(itemId, memberId)

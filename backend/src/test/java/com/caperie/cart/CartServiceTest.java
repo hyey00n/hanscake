@@ -121,4 +121,13 @@ class CartServiceTest {
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.CART_ITEM_NOT_FOUND));
         assertThat(quantity()).isEqualTo(1);
     }
+
+    @Test
+    void 담은_상품을_삭제한다() {
+        cartService.add(memberId, new AddCartItemRequest(1L, 1));
+
+        cartService.remove(memberId, cartService.find(memberId).items().get(0).id());
+
+        assertThat(cartService.find(memberId).items()).isEmpty();
+    }
 }
