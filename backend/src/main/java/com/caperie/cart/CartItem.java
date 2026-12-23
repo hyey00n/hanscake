@@ -25,16 +25,6 @@ public class CartItem {
     protected CartItem() {
     }
 
-    public CartItem(Long memberId, ProductOption productOption, int quantity) {
-        this.memberId = memberId;
-        this.productOption = productOption;
-        this.quantity = quantity;
-    }
-
-    public void addQuantity(int amount) {
-        quantity += amount;
-    }
-
     public void changeQuantity(int newQuantity) {
         quantity = newQuantity;
     }
