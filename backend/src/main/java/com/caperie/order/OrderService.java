@@ -1,5 +1,7 @@
 package com.caperie.order;
 
+import com.caperie.product.StockItem;
+import com.caperie.product.StockService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import com.caperie.common.error.BusinessException;
@@ -15,10 +17,12 @@ public class OrderService {
 
     private final OrderCreator orderCreator;
     private final OrderRepository orderRepository;
+    private final StockService stockService;
 
-    public OrderService(OrderCreator orderCreator, OrderRepository orderRepository) {
+    public OrderService(OrderCreator orderCreator, OrderRepository orderRepository, StockService stockService) {
         this.orderCreator = orderCreator;
         this.orderRepository = orderRepository;
+        this.stockService = stockService;
     }
 
     /** 같은 키로 다시 요청하면 새로 만들지 않고 처음 만든 주문번호를 돌려준다. */
@@ -45,6 +49,17 @@ public class OrderService {
     public OrderPageResponse findAll(Long memberId, int page) {
         Slice<Order> orders = orderRepository.findByMemberIdOrderByIdDesc(memberId, PageRequest.of(page, PAGE_SIZE));
         return new OrderPageResponse(orders.map(OrderResponse::from).getContent(), orders.hasNext());
+    }
+
+    /** 결제 전 주문을 취소하고 재고를 되돌린다. */
+    @Transactional
+    public void cancel(Long memberId, String orderNumber) {
+        Order order = orderRepository.findByOrderNumberAndMemberId(orderNumber, memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+        order.cancel();
+        stockService.increaseAll(order.getItems().stream()
+                .map(item -> new StockItem(item.getProductOptionId(), item.getQuantity()))
+                .toList());
     }
 
     private Optional<String> findOrderNumber(Long memberId, String idempotencyKey) {
