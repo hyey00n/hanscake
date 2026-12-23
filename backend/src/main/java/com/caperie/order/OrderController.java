@@ -1,7 +1,9 @@
 package com.caperie.order;
 
+import org.springframework.web.bind.annotation.RequestHeader;
 import com.caperie.auth.LoginMember;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +23,10 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CreateOrderResponse create(@LoginMember Long memberId, @Valid @RequestBody CreateOrderRequest request) {
-        return new CreateOrderResponse(orderService.create(memberId, request));
+    public CreateOrderResponse create(@LoginMember Long memberId,
+                                      @RequestHeader("Idempotency-Key") UUID idempotencyKey,
+                                      @Valid @RequestBody CreateOrderRequest request) {
+        return new CreateOrderResponse(orderService.create(memberId, idempotencyKey.toString(), request));
     }
 
     public record CreateOrderResponse(String orderNumber) {

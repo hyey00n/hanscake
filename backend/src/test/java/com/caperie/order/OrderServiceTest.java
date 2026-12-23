@@ -1,5 +1,6 @@
 package com.caperie.order;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -59,7 +60,7 @@ class OrderServiceTest {
 
     @Test
     void 주문하면_재고가_줄고_장바구니가_비워진다() {
-        orderService.create(memberId, cartOrder(memberId, 2));
+        orderService.create(memberId, "key", cartOrder(memberId, 2));
 
         assertThat(stock()).isEqualTo(18);
         assertThat(cartService.find(memberId).items()).isEmpty();
@@ -70,7 +71,7 @@ class OrderServiceTest {
     void 재고가_부족하면_주문과_장바구니를_모두_되돌린다() {
         CreateOrderRequest request = cartOrder(memberId, 21);
 
-        assertThatThrownBy(() -> orderService.create(memberId, request))
+        assertThatThrownBy(() -> orderService.create(memberId, "key", request))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.OUT_OF_STOCK));
         assertThat(orderCount()).isZero();
@@ -84,11 +85,33 @@ class OrderServiceTest {
         for (int i = 0; i < 10; i++) {
             Long buyerId = newMember("buyer" + i + "@example.com");
             CreateOrderRequest request = cartOrder(buyerId, 1);
-            orders.add(() -> orderService.create(buyerId, request));
+            orders.add(() -> orderService.create(buyerId, "key", request));
         }
 
         assertThat(runTogether(orders)).containsOnly("OK");
         assertThat(stock()).isEqualTo(10);
+    }
+
+    @Test
+    void 같은_주문을_동시에_여러_번_보내도_한_건만_만들어진다() throws Exception {
+        CreateOrderRequest request = cartOrder(memberId, 1);
+
+        List<String> results = runTogether(Collections.nCopies(5, () -> orderService.create(memberId, "key", request)));
+
+        assertThat(orderCount()).isEqualTo(1);
+        assertThat(stock()).isEqualTo(19);
+        assertThat(results).containsOnly("OK");
+    }
+
+    @Test
+    void 키가_달라도_같은_장바구니_항목은_한_번만_주문된다() throws Exception {
+        CreateOrderRequest request = cartOrder(memberId, 1);
+
+        runTogether(List.of(() -> orderService.create(memberId, "first", request),
+                () -> orderService.create(memberId, "second", request)));
+
+        assertThat(orderCount()).isEqualTo(1);
+        assertThat(stock()).isEqualTo(19);
     }
 
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
