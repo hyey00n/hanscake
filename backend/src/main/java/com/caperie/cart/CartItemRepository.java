@@ -1,5 +1,6 @@
 package com.caperie.cart;
 
+import java.util.Collection;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
@@ -23,4 +24,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
             ON DUPLICATE KEY UPDATE quantity = quantity + :quantity
             """)
     void addQuantity(Long memberId, Long optionId, int quantity);
+
+    @EntityGraph(attributePaths = "productOption.product")
+    List<CartItem> findByMemberIdAndIdIn(Long memberId, Collection<Long> ids);
 }
