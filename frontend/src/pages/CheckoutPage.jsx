@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { ChevronRight, CreditCard, Smartphone } from 'lucide-react';
 import './CheckoutPage.css';
+import { isApiEnabled } from '../api/client';
 import { getOrderPrice } from '../utils/price';
 
-const CheckoutPage = ({ cartItems = [] }) => {
+const CheckoutPage = ({ cartItems = [], onOrder }) => {
   const [deliveryInfo, setDeliveryInfo] = useState({
     name: '',
     phone: '',
@@ -12,6 +13,7 @@ const CheckoutPage = ({ cartItems = [] }) => {
     message: ''
   });
 
+  const [isOrdering, setIsOrdering] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [agreements, setAgreements] = useState({
     terms: false,
@@ -40,14 +42,23 @@ const CheckoutPage = ({ cartItems = [] }) => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!agreedAll) {
       alert('필수 약관에 모두 동의해주세요.');
       return;
     }
     
-    alert(`주문이 완료되었습니다!\n총 ${finalPrice.toLocaleString()}원`);
+    if (!isApiEnabled()) {
+      alert(`주문이 완료되었습니다!\n총 ${finalPrice.toLocaleString()}원`);
+      return;
+    }
+
+    if (isOrdering) return;
+    setIsOrdering(true);
+    const paidAmount = await onOrder(deliveryInfo);
+    setIsOrdering(false);
+    if (paidAmount !== null) alert(`주문이 완료되었습니다!\n총 ${paidAmount.toLocaleString()}원`);
   };
 
   return (

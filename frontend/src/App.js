@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { isApiEnabled, setAccessToken } from './api/client';
 import { addToCart, changeCartQuantity, deleteCartItem, fetchCart } from './api/cart';
+import { createOrder, payOrder } from './api/order';
 import { addCartItem } from './utils/cart';
 import { getSizeOption } from './utils/price';
 import Header from './components/Header';
@@ -25,6 +26,8 @@ function App() {
   
   // 장바구니 상태 관리
   const [cartItems, setCartItems] = useState([]);
+
+  const orderKeyRef = useRef(null);
 
   // 화면이 바뀌면 맨 위에서 시작한다
   const scrollRef = useRef(null);
@@ -76,6 +79,8 @@ function App() {
   const updateServerCart = (action) =>
     runRequest(async () => {
       await action();
+      // 장바구니가 바뀌면 다른 주문이므로 새 키를 쓴다
+      orderKeyRef.current = null;
       setCartItems(await fetchCart());
     });
 
@@ -138,6 +143,21 @@ function App() {
     setCartItems(cartItems.filter(
       (item) => !(item.id === itemId && item.selectedSize === selectedSize)
     ));
+  };
+
+  // 주문하고 결제한다. 결제한 금액을 돌려주고, 실패하면 null을 돌려준다
+  const handleOrder = async (deliveryInfo) => {
+    // 주문은 됐는데 결제가 실패한 경우 다시 눌러도 같은 주문을 이어서 결제한다
+    orderKeyRef.current = orderKeyRef.current || crypto.randomUUID();
+    let paidAmount = null;
+    await runRequest(async () => {
+      const orderNumber = await createOrder(orderKeyRef.current, cartItems, deliveryInfo);
+      paidAmount = await payOrder(orderNumber);
+      orderKeyRef.current = null;
+      setCartItems([]);
+      setCurrentPage('home');
+    });
+    return paidAmount;
   };
 
   return (
@@ -222,7 +242,7 @@ function App() {
 
         {/* 결제 페이지 */}
         {currentPage === 'checkout' && (
-          <CheckoutPage cartItems={cartItems} />
+          <CheckoutPage cartItems={cartItems} onOrder={handleOrder} />
         )}
 
         {/* 하단 네비게이션 */}
