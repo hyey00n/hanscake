@@ -69,6 +69,10 @@ public class Order {
         return id;
     }
 
+    public Long getMemberId() {
+        return memberId;
+    }
+
     public String getOrderNumber() {
         return orderNumber;
     }

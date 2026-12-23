@@ -35,6 +35,9 @@ class OrderServiceTest {
     OrderService orderService;
 
     @Autowired
+    OrderExpirer orderExpirer;
+
+    @Autowired
     CartService cartService;
 
     @Autowired
@@ -159,6 +162,22 @@ class OrderServiceTest {
 
         assertThat(stock()).isEqualTo(20);
         assertThat(results).containsOnlyOnce("OK");
+    }
+
+    @Test
+    void 삼십_분이_지난_미결제_주문만_취소하고_재고를_되돌린다() {
+        String old = orderService.create(memberId, "old", cartOrder(memberId, 1));
+        String paying = orderService.create(memberId, "paying", cartOrder(memberId, 1));
+        jdbcTemplate.update("UPDATE orders SET created_at = created_at - INTERVAL 31 MINUTE");
+        jdbcTemplate.update("UPDATE orders SET status = 'PAYING' WHERE order_number = ?", paying);
+        String recent = orderService.create(memberId, "recent", cartOrder(memberId, 1));
+
+        orderExpirer.expire();
+
+        assertThat(orderService.find(memberId, old).status()).isEqualTo(OrderStatus.CANCELED);
+        assertThat(orderService.find(memberId, paying).status()).isEqualTo(OrderStatus.PAYING);
+        assertThat(orderService.find(memberId, recent).status()).isEqualTo(OrderStatus.PENDING);
+        assertThat(stock()).isEqualTo(18);
     }
 
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
