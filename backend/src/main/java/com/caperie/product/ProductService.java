@@ -15,6 +15,6 @@ public class ProductService {
     }
 
     public List<ProductSummaryResponse> findAll() {
-        return productRepository.findAll().stream().map(ProductSummaryResponse::from).toList();
+        return productRepository.findAllByOrderById().stream().map(ProductSummaryResponse::from).toList();
     }
 }

@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 public class Product {
@@ -20,6 +21,8 @@ public class Product {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Brand brand;
 
+    // 옵션을 조인하면 행이 늘어나므로 IN 쿼리로 모아서 조회한다.
+    @BatchSize(size = 100)
     @OneToMany(mappedBy = "product")
     private List<ProductOption> options = new ArrayList<>();
 
