@@ -1,17 +1,11 @@
 import React from 'react';
 import { Trash2, Plus, Minus } from 'lucide-react';
 import './CartPage.css';
+import { getOrderPrice } from '../utils/price';
 
-const CartPage = ({ cartItems = [], onUpdateQuantity, onRemoveItem, onCheckout }) => {
+const CartPage = ({ cartItems = [], onUpdateQuantity, onRemoveItem }) => {
   
-  // 총 상품 금액
-  const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  
-  // 배송비
-  const deliveryFee = totalPrice >= 50000 ? 0 : 3000;
-  
-  // 최종 금액
-  const finalPrice = totalPrice + deliveryFee;
+  const { totalPrice, deliveryFee, finalPrice } = getOrderPrice(cartItems);
 
   const handleQuantityChange = (item, type) => {
     const newQuantity = type === 'plus' ? item.quantity + 1 : item.quantity - 1;

@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Caperie",
+  "name": "카페리 디저트 마켓",
   "icons": [
     {
       "src": "favicon.ico",

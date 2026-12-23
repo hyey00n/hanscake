@@ -2,7 +2,7 @@ import React from 'react';
 import { Bell, Package, Gift } from 'lucide-react';
 import './AlarmPage.css';
 
-const AlarmPage = ({ onCakeClick, onPageChange, isLoggedIn }) => {
+const AlarmPage = ({ onPageChange, isLoggedIn }) => {
   const notifications = [
     {
       id: 1,

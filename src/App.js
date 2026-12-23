@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
+import { addCartItem } from './utils/cart';
+import { getSizeOption } from './utils/price';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import HomePage from './pages/HomePage';
@@ -16,18 +18,27 @@ function App() {
   const [currentPage, setCurrentPage] = useState('home');
   const [selectedCake, setSelectedCake] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [totalPrice, setTotalPrice] = useState(0);
   const [selectedSize, setSelectedSize] = useState('2호');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   
   // 장바구니 상태 관리
   const [cartItems, setCartItems] = useState([]);
 
+  // 화면이 바뀌면 맨 위에서 시작한다
+  const scrollRef = useRef(null);
+  useEffect(() => {
+    scrollRef.current.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }, [currentPage, selectedCake]);
+
+  // 총 금액은 state로 따로 저장하지 않고, 렌더링할 때 계산한다
+  const sizeOption = selectedCake && getSizeOption(selectedCake.price, selectedSize);
+  const totalPrice = sizeOption ? sizeOption.price * quantity : 0;
+
   const handleCakeClick = (cake) => {
     setSelectedCake(cake);
     setQuantity(1);
     setSelectedSize('2호');
-    setTotalPrice(cake.price);
     setCurrentPage('detail');
   };
 
@@ -43,21 +54,30 @@ function App() {
     }
   };
 
-  // 장바구니에 추가
-  const addToCart = (item) => {
-    const existingItemIndex = cartItems.findIndex(
-      (cartItem) => cartItem.id === item.id && cartItem.selectedSize === item.selectedSize
-    );
+  // 상세 화면에서 고른 상품을 장바구니에 담기
+  const addSelectedCake = () => {
+    const cartItem = {
+      id: selectedCake.id,
+      name: selectedCake.name,
+      brand: selectedCake.brand,
+      image: selectedCake.image,
+      selectedSize,
+      serves: sizeOption.serves,
+      price: sizeOption.price,
+      quantity,
+    };
+    setCartItems((prev) => addCartItem(prev, cartItem));
+  };
 
-    if (existingItemIndex > -1) {
-      const updatedCart = [...cartItems];
-      updatedCart[existingItemIndex].quantity += item.quantity;
-      setCartItems(updatedCart);
-    } else {
-      setCartItems([...cartItems, item]);
-    }
-    
+  const handleAddToCart = () => {
+    addSelectedCake();
     alert('장바구니에 추가되었습니다!');
+  };
+
+  // 바로 구매: 담고 장바구니로 이동
+  const handleBuyNow = () => {
+    addSelectedCake();
+    setCurrentPage('cart');
   };
 
   // 장바구니 수량 변경
@@ -79,46 +99,6 @@ function App() {
     ));
   };
 
-  // 장바구니로 이동
-  const goToCart = () => {
-    setCurrentPage('cart');
-  };
-
-  // 구매하기 (장바구니 추가 + 이동) ⭐ 새로 추가
-  const handleBuyNow = () => {
-    if (currentPage === 'detail' && selectedCake) {
-      const selectedSizeOption = [
-        { size: '1호', serves: '2-4인', price: (selectedCake.price || 0) - 8000 },
-        { size: '2호', serves: '4-6인', price: selectedCake.price || 0 },
-        { size: '3호', serves: '6-8인', price: (selectedCake.price || 0) + 12000 }
-      ].find(opt => opt.size === selectedSize);
-
-      const cartItem = {
-        id: selectedCake.id,
-        name: selectedCake.name,
-        brand: selectedCake.brand,
-        image: selectedCake.image,
-        selectedSize: selectedSize,
-        serves: selectedSizeOption?.serves || '',
-        price: selectedSizeOption?.price || 0,
-        quantity: quantity,
-        totalPrice: (selectedSizeOption?.price || 0) * quantity
-      };
-      
-      addToCart(cartItem);
-      setCurrentPage('cart'); // 장바구니 페이지로 이동
-    }
-  };
-
-  // 결제 페이지로 이동
-  const goToCheckout = () => {
-    if (cartItems.length === 0) {
-      alert('장바구니가 비어있습니다!');
-      return;
-    }
-    setCurrentPage('checkout');
-  };
-
   return (
     <div className="app-container">
       {/* 왼쪽 섹션 */}
@@ -138,12 +118,10 @@ function App() {
       </div>
 
       {/* 오른쪽 스크롤 섹션 */}
-      <div className="right-section">
+      <div className="right-section" ref={scrollRef}>
         <Header 
           isLoggedIn={isLoggedIn}
-          onLoginClick={() => setCurrentPage('login')}
           pageType={currentPage}
-          selectedCake={selectedCake}
           onPageChange={setCurrentPage}
           onBack={handleBack}
         />
@@ -167,17 +145,17 @@ function App() {
 
         {/* 포인트/마이 페이지 */}
         {currentPage === 'points' && (
-          <PointsPage />
+          <PointsPage isLoggedIn={isLoggedIn} />
         )}
 
         {/* 알림 페이지 */}
         {currentPage === 'alarm' && (
-          <AlarmPage onPageChange={setCurrentPage} />
+          <AlarmPage isLoggedIn={isLoggedIn} onPageChange={setCurrentPage} />
         )}
 
         {/* 로그인 페이지 */}
         {currentPage === 'login' && (
-          <LoginPage onLoginSuccess={() => {
+          <LoginPage onLogin={() => {
             setIsLoggedIn(true);
             setCurrentPage('home');
           }} />
@@ -187,12 +165,11 @@ function App() {
         {currentPage === 'detail' && selectedCake && (
           <DetailPage
             cake={selectedCake}
-            onBack={() => setCurrentPage('home')}
             quantity={quantity}
             setQuantity={setQuantity}
             selectedSize={selectedSize}
             setSelectedSize={setSelectedSize}
-            onPriceChange={setTotalPrice}
+            onCakeClick={handleCakeClick}
           />
         )}
 
@@ -202,16 +179,12 @@ function App() {
             cartItems={cartItems}
             onUpdateQuantity={updateCartQuantity}
             onRemoveItem={removeFromCart}
-            onCheckout={goToCheckout}
           />
         )}
 
         {/* 결제 페이지 */}
         {currentPage === 'checkout' && (
-          <CheckoutPage
-            cartItems={cartItems}
-            onBack={() => setCurrentPage('cart')}
-          />
+          <CheckoutPage cartItems={cartItems} />
         )}
 
         {/* 하단 네비게이션 */}
@@ -219,30 +192,9 @@ function App() {
           currentPage={currentPage}
           onNavigate={setCurrentPage}
           totalPrice={totalPrice}
-          onAddToCart={() => {
-            if (currentPage === 'detail' && selectedCake) {
-              const selectedSizeOption = [
-                { size: '1호', serves: '2-4인', price: (selectedCake.price || 0) - 8000 },
-                { size: '2호', serves: '4-6인', price: selectedCake.price || 0 },
-                { size: '3호', serves: '6-8인', price: (selectedCake.price || 0) + 12000 }
-              ].find(opt => opt.size === selectedSize);
-
-              const cartItem = {
-                id: selectedCake.id,
-                name: selectedCake.name,
-                brand: selectedCake.brand,
-                image: selectedCake.image,
-                selectedSize: selectedSize,
-                serves: selectedSizeOption?.serves || '',
-                price: selectedSizeOption?.price || 0,
-                quantity: quantity,
-                totalPrice: (selectedSizeOption?.price || 0) * quantity
-              };
-              
-              addToCart(cartItem);
-            }
-          }}
-          onGoToCart={handleBuyNow} // ⭐ 여기 변경! goToCart → handleBuyNow
+          hasCartItems={cartItems.length > 0}
+          onAddToCart={handleAddToCart}
+          onBuyNow={handleBuyNow}
         />
       </div>
     </div>

@@ -1,0 +1,6 @@
+.category-expected { font-size: 15px; font-weight: 600; color: var(--color600); }
+.category-price-info { gap: 4px; align-items: center; }
+.category-discount { font-size: 18px; font-weight: 600; color: var(--main100); }
+.category-sale { font-size: 14px; font-weight: 300; color: var(--color600); text-decoration: line-through; }
+.category-price { font-size: 18px; font-weight: 700; color: var(--color900); }
+.category-badge { font-size: 11px; display: inline-block; padding: 2px 4px; border: 1px solid var(--color200); }

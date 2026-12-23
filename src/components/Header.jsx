@@ -1,8 +1,8 @@
 import React from 'react';
-import { ArrowLeft, Search, ShoppingCart, User, Bell } from 'lucide-react';
+import { ArrowLeft, Search, ShoppingCart, Bell } from 'lucide-react';
 import './Header.css';
 
-const Header = ({ isLoggedIn, onLoginClick, pageType, selectedCake, onPageChange, onBack }) => {
+const Header = ({ isLoggedIn, pageType, onPageChange, onBack }) => {
   const getPageTitle = () => {
     switch(pageType) {
       case 'home':

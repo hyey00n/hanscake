@@ -1,44 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Heart, Share2, Star, Minus, Plus } from 'lucide-react';
 import './DetailPage.css';
 import { getRelatedCakes } from '../data/cakesData';
+import { getSizeOptions, getSizeOption } from '../utils/price';
 
 const DetailPage = ({ 
   cake, 
-  onBack, 
-  quantity, 
-  setQuantity, 
-  selectedSize, 
+  quantity,
+  setQuantity,
+  selectedSize,
   setSelectedSize,
-  onPriceChange, 
-  onAddToCart, 
-  onGoToCart 
+  onCakeClick,
 }) => {
   const [activeTab, setActiveTab] = useState('info');
 
   const relatedCakes = getRelatedCakes(cake?.relatedProducts || []);
 
-  // 사이즈별 가격
-  const sizeOptions = [
-    { 
-      size: '1호', 
-      serves: '2-4인',
-      diameter: '15cm',
-      price: (cake?.price || 0) - 8000
-    },
-    { 
-      size: '2호', 
-      serves: '4-6인',
-      diameter: '18cm',
-      price: cake?.price || 0
-    },
-    { 
-      size: '3호', 
-      serves: '6-8인',
-      diameter: '21cm',
-      price: (cake?.price || 0) + 12000
-    }
-  ];
+  const sizeOptions = getSizeOptions(cake.price);
 
   const reviews = [
     {
@@ -67,15 +45,7 @@ const DetailPage = ({
     }
   };
 
-  const selectedSizeOption = sizeOptions.find(opt => opt.size === selectedSize);
-  const selectedPrice = selectedSizeOption?.price || 0;
-  const totalPrice = selectedPrice * quantity;
-
-  useEffect(() => {
-    if (onPriceChange) {
-      onPriceChange(totalPrice);
-    }
-  }, [totalPrice, onPriceChange]);
+  const totalPrice = getSizeOption(cake.price, selectedSize).price * quantity;
 
   return (
     <div className="detail-page">
@@ -229,7 +199,7 @@ const DetailPage = ({
           <h3>이런 케이크는 어떠세요?</h3>
           <div className="related-grid">
             {relatedCakes.map((item) => (
-              <div key={item.id} className="related-item">
+              <div key={item.id} className="related-item" onClick={() => onCakeClick(item)}>
                 <div className="related-image">
                   <img src={item.image} alt={item.name} />
                 </div>
