@@ -25,7 +25,7 @@ class ProductQueryCountTest {
 
         productService.findAll();
 
-        // 목록 1번 + 브랜드 7번 + 상품별 옵션 21번
-        assertThat(statistics.getPrepareStatementCount()).isEqualTo(29);
+        // 목록과 브랜드 1번 + 옵션 IN 쿼리 1번 (수정 전 29번)
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);
     }
 }
