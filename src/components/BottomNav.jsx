@@ -5,12 +5,14 @@ import homeIcon from '../assets/svg/home_off.svg';
 import homeActiveIcon from '../assets/svg/home_on.svg';
 import myIcon from '../assets/svg/mypage_off.svg';
 import myActiveIcon from '../assets/svg/mypage_on.svg';
+import eventIcon from '../assets/svg/event_off.svg';
+import eventActiveIcon from '../assets/svg/event_on.svg';
 
-const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, onAddToCart, onGoToCart }) => {
+const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, hasCartItems, onAddToCart, onBuyNow }) => {
   
   const showNavigation = ['home', 'signature', 'event', 'points'].includes(currentPage);
   const showDetailButtons = currentPage === 'detail';
-  const showCartButton = currentPage === 'cart';
+  const showCartButton = currentPage === 'cart' && hasCartItems;
   const showCheckoutButton = currentPage === 'checkout';
   const hideAll = ['login', 'alarm'].includes(currentPage);
   
@@ -51,7 +53,7 @@ const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, onAddToCart, onGoT
             onClick={() => onNavigate('event')}
           >
             <img 
-              src={currentPage === 'event' ? myActiveIcon : myIcon} 
+              src={currentPage === 'event' ? eventActiveIcon : eventIcon} 
               alt="이벤트" 
               className='icon' 
             />
@@ -88,10 +90,7 @@ const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, onAddToCart, onGoT
     </button>
     <button 
       className="buy-btn"
-      onClick={() => {
-        onAddToCart(); // 먼저 장바구니에 추가
-        onGoToCart();  // 그 다음 장바구니 페이지로 이동
-      }}
+      onClick={onBuyNow}
     >
       구매하기
     </button>
@@ -110,7 +109,7 @@ const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, onAddToCart, onGoT
       {/* 결제 버튼 */}
       {showCheckoutButton && (
         <div className="checkout-btn flex-center">
-          <button onClick={() => alert('결제 진행')}>
+          <button type="submit" form="checkout-form">
             결제하기
           </button>
         </div>

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import './LoginPage.css';
 
-const LoginPage = ({ onLogin, onBack }) => {
+const LoginPage = ({ onLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
-  const [isSignup, setIsSignup] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -17,10 +16,6 @@ const LoginPage = ({ onLogin, onBack }) => {
     } else {
       alert('이메일과 비밀번호를 입력해주세요.');
     }
-  };
-
-  const handleSocialLogin = (provider) => {
-    onLogin();
   };
 
   return (
@@ -83,19 +78,19 @@ const LoginPage = ({ onLogin, onBack }) => {
           <button
             type="button"
             className="social-btn kakao"
-            onClick={() => handleSocialLogin('kakao')}
+            onClick={onLogin}
           >
           </button>
           <button
             type="button"
             className="social-btn naver"
-            onClick={() => handleSocialLogin('naver')}
+            onClick={onLogin}
           >
           </button>
           <button
             type="button"
             className="social-btn google"
-            onClick={() => handleSocialLogin('google')}
+            onClick={onLogin}
           >
           </button>
         </div>
@@ -106,7 +101,7 @@ const LoginPage = ({ onLogin, onBack }) => {
           <button
             type="button"
             className="link-btn"
-            onClick={() => setIsSignup(!isSignup)}
+            onClick={() => alert('회원가입은 준비 중입니다.')}
           >
             회원가입
           </button>

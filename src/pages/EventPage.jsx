@@ -1,7 +1,7 @@
 import React from 'react';
 import './EventPage.css';
 
-const EventPage = ({ onCakeClick, onPageChange, isLoggedIn }) => {
+const EventPage = () => {
   const events = [
     {
       id: 1,

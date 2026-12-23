@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Check, ChevronRight, CreditCard, Smartphone } from 'lucide-react';
+import { ChevronRight, CreditCard, Smartphone } from 'lucide-react';
 import './CheckoutPage.css';
+import { getOrderPrice } from '../utils/price';
 
-const CheckoutPage = ({ cartItems = [], onBack }) => {
+const CheckoutPage = ({ cartItems = [] }) => {
   const [deliveryInfo, setDeliveryInfo] = useState({
     name: '',
     phone: '',
@@ -12,21 +13,16 @@ const CheckoutPage = ({ cartItems = [], onBack }) => {
   });
 
   const [paymentMethod, setPaymentMethod] = useState('card');
-  const [agreedAll, setAgreedAll] = useState(false);
   const [agreements, setAgreements] = useState({
     terms: false,
     privacy: false,
     refund: false
   });
 
-  // 총 상품 금액
-  const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  
-  // 배송비
-  const deliveryFee = totalPrice >= 50000 ? 0 : 3000;
-  
-  // 최종 금액
-  const finalPrice = totalPrice + deliveryFee;
+  const { totalPrice, deliveryFee, finalPrice } = getOrderPrice(cartItems);
+
+  // 전체 동의 여부는 개별 항목에서 계산한다
+  const agreedAll = Object.values(agreements).every(Boolean);
 
   const handleAgreementChange = (key) => {
     setAgreements(prev => ({
@@ -37,7 +33,6 @@ const CheckoutPage = ({ cartItems = [], onBack }) => {
 
   const handleAgreeAll = () => {
     const newValue = !agreedAll;
-    setAgreedAll(newValue);
     setAgreements({
       terms: newValue,
       privacy: newValue,
@@ -47,7 +42,7 @@ const CheckoutPage = ({ cartItems = [], onBack }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!agreements.terms || !agreements.privacy || !agreements.refund) {
+    if (!agreedAll) {
       alert('필수 약관에 모두 동의해주세요.');
       return;
     }
@@ -57,7 +52,7 @@ const CheckoutPage = ({ cartItems = [], onBack }) => {
 
   return (
     <div className="checkout-page">
-      <form onSubmit={handleSubmit}>
+      <form id="checkout-form" onSubmit={handleSubmit}>
         {/* Order Items */}
         <section className="checkout-section">
           <h2 className="section-title">주문 상품</h2>

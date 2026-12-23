@@ -2,7 +2,7 @@ import React from 'react';
 import { User, Heart, ShoppingBag, Settings, ChevronRight, Gift } from 'lucide-react';
 import './PointsPage.css';
 
-const PointsPage = ({ onBack }) => {
+const PointsPage = ({ isLoggedIn }) => {
   const menuItems = [
     { icon: ShoppingBag, label: '주문 내역', page: 'orders' },
     { icon: Heart, label: '찜한 상품', page: 'wishlist' },
@@ -18,8 +18,8 @@ const PointsPage = ({ onBack }) => {
           <User size={40} />
         </div>
         <div className="profile-info">
-          <h2>로그인이 필요합니다</h2>
-          <p>로그인하고 다양한 혜택을 받아보세요</p>
+          <h2>{isLoggedIn ? '반가워요!' : '로그인이 필요합니다'}</h2>
+          <p>{isLoggedIn ? '오늘도 달콤한 하루 되세요' : '로그인하고 다양한 혜택을 받아보세요'}</p>
         </div>
       </div>
 

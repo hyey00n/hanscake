@@ -1,157 +1,13 @@
 import React from 'react';
-import { ChevronRight, Gift, Truck, Heart, Star } from 'lucide-react';
+import { ChevronRight, Heart } from 'lucide-react';
 import './HomePage.css';
-import { useEffect } from 'react';
-import { cakesData } from '../data/cakesData';
-import { signatureCakesData, newProductsData, topViewCakesData } from '../data/cakesData';
-import { data } from 'react-router-dom';
+import ProductInfo from '../components/ProductInfo';
+import useDragScroll from '../hooks/useDragScroll';
+import { signatureCakesData, newProductsData } from '../data/cakesData';
 
-
-const HomePage = ({ onCakeClick, onPageChange, isLoggedIn }) => {
-
-useEffect(() => {
-  const scrollContainers = document.querySelectorAll('.brand-list, .category-scroll');
-  
-  scrollContainers.forEach(container => {
-    let isDown = false;
-    let startX;
-    let scrollLeft;
-    let velocity = 0;
-    let lastX = 0;
-    let animationFrame;
-    let hasMoved = false; // 드래그 여부 체크 추가
-    
-    // 매우 약한 관성 스크롤
-    const momentumScroll = () => {
-      if (Math.abs(velocity) > 0.1) {
-        const newScrollLeft = container.scrollLeft + velocity;
-        
-        // 스크롤 범위 체크
-        if (newScrollLeft >= 0 && newScrollLeft <= container.scrollWidth - container.clientWidth) {
-          container.scrollLeft = newScrollLeft;
-        } else {
-          velocity = 0;
-        }
-        
-        velocity *= 0.7;
-        animationFrame = requestAnimationFrame(momentumScroll);
-      }
-    };
-    
-    // 마우스 다운
-    const handleMouseDown = (e) => {
-      isDown = true;
-      hasMoved = false; // 드래그 여부 초기화
-      container.style.cursor = 'grabbing';
-      startX = e.pageX - container.offsetLeft;
-      scrollLeft = container.scrollLeft;
-      lastX = e.pageX;
-      velocity = 0;
-      
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame);
-      }
-    };
-    
-    // 마우스 떠남
-    const handleMouseLeave = () => {
-      if (isDown) {
-        isDown = false;
-        container.style.cursor = 'grab';
-        
-        velocity = Math.max(-8, Math.min(8, velocity));
-        momentumScroll();
-      }
-    };
-    
-    // 마우스 업
-    const handleMouseUp = () => {
-      if (isDown) {
-        isDown = false;
-        container.style.cursor = 'grab';
-        
-        velocity = Math.max(-8, Math.min(8, velocity));
-        momentumScroll();
-      }
-    };
-    
-    // 마우스 무브
-    const handleMouseMove = (e) => {
-      if (!isDown) return;
-      e.preventDefault();
-      
-      const x = e.pageX - container.offsetLeft;
-      const walk = (x - startX) * 1.0;
-      const newScrollLeft = scrollLeft - walk;
-      
-      // 5px 이상 움직이면 드래그로 간주
-      if (Math.abs(walk) > 5) {
-        hasMoved = true;
-      }
-      
-      // 스크롤 범위 체크
-      if (newScrollLeft >= 0 && newScrollLeft <= container.scrollWidth - container.clientWidth) {
-        container.scrollLeft = newScrollLeft;
-      }
-      
-      velocity = (e.pageX - lastX) * 0.4;
-      lastX = e.pageX;
-    };
-    
-    // 클릭 이벤트 막기 (드래그 후)
-    const handleClick = (e) => {
-      if (hasMoved) {
-        e.preventDefault();
-        e.stopPropagation();
-        hasMoved = false; // 리셋
-      }
-    };
-    
-    // 마우스 휠
-    const handleWheel = (e) => {
-      e.preventDefault();
-      const delta = e.deltaY || e.deltaX;
-      
-      container.scrollBy({
-        left: delta,
-        behavior: 'auto'
-      });
-    };
-    
-    // 이벤트 리스너 등록
-    container.addEventListener('mousedown', handleMouseDown);
-    container.addEventListener('mouseleave', handleMouseLeave);
-    container.addEventListener('mouseup', handleMouseUp);
-    container.addEventListener('mousemove', handleMouseMove);
-    container.addEventListener('click', handleClick, true); // capture 단계에서 막기
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    
-    // 클린업용 함수 저장
-    container._handlers = {
-      handleMouseDown,
-      handleMouseLeave,
-      handleMouseUp,
-      handleMouseMove,
-      handleClick,
-      handleWheel
-    };
-  });
-  
-  return () => {
-    scrollContainers.forEach(container => {
-      if (container._handlers) {
-        const { handleMouseDown, handleMouseLeave, handleMouseUp, handleMouseMove, handleClick, handleWheel } = container._handlers;
-        container.removeEventListener('mousedown', handleMouseDown);
-        container.removeEventListener('mouseleave', handleMouseLeave);
-        container.removeEventListener('mouseup', handleMouseUp);
-        container.removeEventListener('mousemove', handleMouseMove);
-        container.removeEventListener('click', handleClick, true);
-        container.removeEventListener('wheel', handleWheel);
-      }
-    });
-  };
-}, []);
-
+const HomePage = ({ onCakeClick, onPageChange }) => {
+  const brandListRef = useDragScroll();
+  const categoryListRef = useDragScroll();
 
   return (
     <div className="home-page">
@@ -173,7 +29,7 @@ useEffect(() => {
           </button>
         </ul>
         
-        <ul className="brand-list">
+        <ul className="brand-list" ref={brandListRef}>
           <li className='godiva'></li>
           <li className='knotted'></li>
           <li className='dessert39'></li>
@@ -195,23 +51,13 @@ useEffect(() => {
             더보기 <ChevronRight size={16} />
           </button>
         </ul>
-        <ul className="category-scroll">
+        <ul className="category-scroll" ref={categoryListRef}>
           {signatureCakesData.map((category, index) => (
             <div key={index} className="category-item" onClick={()=> onCakeClick(category)}>
               <div className="category-image flex-center" style={{ background: category.color }}>
-                <img src={category.image} alt={category.title} />
+                <img src={category.image} alt={category.title} loading="lazy" />
               </div>
-              <div>
-                <h3 className="category-brand">{category.brand}</h3>
-                <p className="category-title">{category.title}</p>
-                <p className="category-expected">예상구매가</p>
-                <div className='category-price-info flex-row'>
-                  <span className="category-discount">57%</span>
-                  <span className="category-sale">{category.sale.toLocaleString()}원</span>
-                  <span className="category-price">{category.price.toLocaleString()}원</span>
-                </div>
-                <span className="category-badge">무료배송</span>
-              </div>
+              <ProductInfo cake={category} />
             </div>
           ))}
         </ul>
@@ -232,22 +78,12 @@ useEffect(() => {
                 {cake.badgeText || cake.badge}
               </span>}
               <div className="cake-image">
-                <img src={cake.image} alt={cake.name} />
+                <img src={cake.image} alt={cake.name} loading="lazy" />
                 <button className="wishlist-btn flex-center" onClick={(e) => e.stopPropagation()}>
                   <Heart size={20} />
                 </button>
               </div>
-              <div>
-                <h3 className="category-brand">{cake.brand}</h3>
-                <p className="category-title">{cake.title}</p>
-                <p className="category-expected">예상구매가</p>
-                <div className='category-price-info flex-row'>
-                  <span className="category-discount">57%</span>
-                  <span className="category-sale">{cake.sale.toLocaleString()}원</span>
-                  <span className="category-price">{cake.price.toLocaleString()}원</span>
-                </div>
-                <span className="category-badge">무료배송</span>
-              </div>
+              <ProductInfo cake={cake} />
             </div>
           ))}
         </div>
