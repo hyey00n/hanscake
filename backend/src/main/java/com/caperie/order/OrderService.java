@@ -1,5 +1,7 @@
 package com.caperie.order;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import com.caperie.common.error.BusinessException;
 import com.caperie.common.error.ErrorCode;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
+
+    private static final int PAGE_SIZE = 10;
 
     private final OrderCreator orderCreator;
     private final OrderRepository orderRepository;
@@ -35,6 +39,12 @@ public class OrderService {
         return orderRepository.findByOrderNumberAndMemberId(orderNumber, memberId)
                 .map(OrderResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public OrderPageResponse findAll(Long memberId, int page) {
+        Slice<Order> orders = orderRepository.findByMemberIdOrderByIdDesc(memberId, PageRequest.of(page, PAGE_SIZE));
+        return new OrderPageResponse(orders.map(OrderResponse::from).getContent(), orders.hasNext());
     }
 
     private Optional<String> findOrderNumber(Long memberId, String idempotencyKey) {

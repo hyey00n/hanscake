@@ -1,5 +1,6 @@
 package com.caperie.common.error;
 
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,8 @@ public class GlobalExceptionHandler {
 
     /** 필드 검증 실패(@Valid), 읽을 수 없는 JSON, 빠지거나 형식이 틀린 값을 같은 코드로 응답한다. */
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
-            ServletRequestBindingException.class, MethodArgumentTypeMismatchException.class})
+            ServletRequestBindingException.class, MethodArgumentTypeMismatchException.class,
+            HandlerMethodValidationException.class})
     public ResponseEntity<ErrorResponse> handleInvalidInput(Exception e) {
         return toResponse(ErrorCode.INVALID_INPUT);
     }
