@@ -1,5 +1,12 @@
 package com.caperie.cart;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -52,5 +59,36 @@ class CartServiceTest {
         assertThatThrownBy(() -> cartService.add(memberId, new AddCartItemRequest(9999L, 1)))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.OPTION_NOT_FOUND));
+    }
+
+    @Test
+    void 같은_옵션을_동시에_담아도_수량이_모두_더해진다() throws Exception {
+        assertThat(addConcurrently()).containsOnly("OK");
+        assertThat(quantity()).isEqualTo(10);
+
+        // 이미 담긴 상태에서도 확인한다.
+        assertThat(addConcurrently()).containsOnly("OK");
+        assertThat(quantity()).isEqualTo(20);
+    }
+
+    private int quantity() {
+        return cartItemRepository.findByMemberIdOrderById(memberId).get(0).getQuantity();
+    }
+
+    private List<String> addConcurrently() throws Exception {
+        CyclicBarrier barrier = new CyclicBarrier(10);
+        Callable<String> add = () -> {
+            barrier.await();
+            try {
+                cartService.add(memberId, new AddCartItemRequest(1L, 1));
+                return "OK";
+            } catch (RuntimeException e) {
+                return e.getClass().getSimpleName();
+            }
+        };
+        try (ExecutorService executor = Executors.newFixedThreadPool(10)) {
+            List<String> results = executor.invokeAll(Collections.nCopies(10, add)).stream().map(Future::resultNow).toList();
+            return results;
+        }
     }
 }
