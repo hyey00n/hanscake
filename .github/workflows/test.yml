@@ -36,4 +36,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # PR마다 라이브러리를 새로 받지 않게 한다. (Maven 저장소의 429 응답 방지)
+          cache: gradle
+          cache-dependency-path: backend/build.gradle
       - run: ./gradlew build
