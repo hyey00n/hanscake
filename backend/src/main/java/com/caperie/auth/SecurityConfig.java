@@ -24,6 +24,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
+                // CorsConfig의 규칙을 인증보다 먼저 적용해 토큰이 없는 OPTIONS 요청을 통과시킨다.
+                .cors(Customizer.withDefaults())
                 // 쿠키 대신 Authorization 헤더로 인증하므로 CSRF 토큰을 쓰지 않는다.
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
