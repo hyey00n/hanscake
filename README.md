@@ -30,11 +30,13 @@
 
 ```
 src/
-├── assets/       # 이미지, SVG
-├── components/   # Header, BottomNav
+├── assets/       # banners, brands, cakes, icons
+├── components/   # Header, BottomNav, ProductInfo
 ├── data/         # 상품 데이터
+├── hooks/        # useDragScroll
 ├── pages/        # 화면별 컴포넌트
-└── App.js        # 화면 전환, 장바구니 상태 관리
+├── utils/        # 가격, 장바구니 계산
+└── App.js        # 화면 전환, 상태 관리
 ```
 
 ## 실행 방법
@@ -54,8 +56,5 @@ npm start
 
 ## 개선 예정
 
-- 로그인 성공 처리와 로그인 상태 반영
-- 결제 버튼과 입력값 검증 연결
-- 구매하기 시 장바구니 중복 추가 수정
-- 할인율 자동 계산
-- React Router 적용
+- React Router를 적용해 새로고침해도 화면 유지
+- 상품 데이터를 API로 분리
