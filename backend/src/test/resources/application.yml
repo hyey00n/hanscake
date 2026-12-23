@@ -1,0 +1,11 @@
+# 뼈대 단계의 실행 확인용이라 메모리 DB를 쓴다.
+# 재고·락 테스트는 MySQL과 동작이 달라질 수 있으므로 나중에 실제 MySQL로 돌린다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:caperie;MODE=MySQL
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
