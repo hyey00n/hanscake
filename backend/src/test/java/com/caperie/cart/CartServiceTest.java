@@ -101,4 +101,24 @@ class CartServiceTest {
         assertThat(cart.items()).singleElement().extracting(CartResponse.Item::name).isEqualTo("딸기 생크림 케이크");
         assertThat(cart.price().totalAmount()).isEqualTo(64000 * 2);
     }
+
+    @Test
+    void 담은_상품의_수량을_바꾼다() {
+        cartService.add(memberId, new AddCartItemRequest(1L, 1));
+
+        cartService.changeQuantity(memberId, cartService.find(memberId).items().get(0).id(), 5);
+
+        assertThat(quantity()).isEqualTo(5);
+    }
+
+    @Test
+    void 다른_회원의_장바구니는_바꿀_수_없다() {
+        cartService.add(memberId, new AddCartItemRequest(1L, 1));
+        Long itemId = cartService.find(memberId).items().get(0).id();
+
+        assertThatThrownBy(() -> cartService.changeQuantity(memberId + 1, itemId, 5))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.CART_ITEM_NOT_FOUND));
+        assertThat(quantity()).isEqualTo(1);
+    }
 }

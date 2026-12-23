@@ -1,5 +1,7 @@
 package com.caperie.cart;
 
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import com.caperie.auth.LoginMember;
 import jakarta.validation.Valid;
@@ -29,5 +31,12 @@ public class CartController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void add(@LoginMember Long memberId, @Valid @RequestBody AddCartItemRequest request) {
         cartService.add(memberId, request);
+    }
+
+    @PatchMapping("/items/{itemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeQuantity(@LoginMember Long memberId, @PathVariable Long itemId,
+                               @Valid @RequestBody ChangeQuantityRequest request) {
+        cartService.changeQuantity(memberId, itemId, request.quantity());
     }
 }
