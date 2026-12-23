@@ -27,6 +27,7 @@ public class Order {
 
     private String orderNumber;
     private Long memberId;
+    private String idempotencyKey;
 
     // 순서 번호로 저장하면 값을 추가할 때 기존 데이터의 뜻이 바뀌므로 이름으로 저장한다.
     @Enumerated(EnumType.STRING)
@@ -47,10 +48,11 @@ public class Order {
     protected Order() {
     }
 
-    public Order(Long memberId, Delivery delivery, OrderPrice price) {
+    public Order(Long memberId, String idempotencyKey, Delivery delivery, OrderPrice price) {
         // 주문번호로 주문량을 짐작할 수 없도록 무작위 값을 쓴다.
         this.orderNumber = UUID.randomUUID().toString().replace("-", "").substring(0, 20);
         this.memberId = memberId;
+        this.idempotencyKey = idempotencyKey;
         this.status = OrderStatus.PENDING;
         this.delivery = delivery;
         this.itemsAmount = price.itemsAmount();
