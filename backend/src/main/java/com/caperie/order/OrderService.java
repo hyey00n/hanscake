@@ -38,8 +38,9 @@ public class OrderService {
                 OrderPrice.of(cartItems.stream().mapToInt(CartItem::amount).sum()));
         cartItems.forEach(item -> order.addItem(item.getProductOption(), item.getQuantity()));
 
-        orderRepository.save(order);
+        // order_item을 먼저 저장하면 FK 검사가 옵션 행에 공유 락을 걸어 데드락이 난다. 재고부터 차감한다.
         stockService.decreaseAll(stockItems);
+        orderRepository.save(order);
         cartItemRepository.deleteAllByIdInBatch(request.cartItemIds());
         return order.getOrderNumber();
     }
