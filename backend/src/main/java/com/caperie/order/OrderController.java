@@ -1,5 +1,7 @@
 package com.caperie.order;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -34,6 +36,11 @@ public class OrderController {
     @GetMapping("/{orderNumber}")
     public OrderResponse find(@LoginMember Long memberId, @PathVariable String orderNumber) {
         return orderService.find(memberId, orderNumber);
+    }
+
+    @GetMapping
+    public OrderPageResponse findAll(@LoginMember Long memberId, @RequestParam(defaultValue = "0") @Min(0) int page) {
+        return orderService.findAll(memberId, page);
     }
 
     public record CreateOrderResponse(String orderNumber) {

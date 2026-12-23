@@ -134,6 +134,20 @@ class OrderServiceTest {
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.ORDER_NOT_FOUND));
     }
 
+    @Test
+    void 내_주문을_최신순으로_10개씩_조회한다() {
+        for (int i = 0; i < 11; i++) {
+            orderService.create(memberId, "key" + i, cartOrder(memberId, 1));
+        }
+        String latest = orderService.create(memberId, "latest", cartOrder(memberId, 1));
+
+        OrderPageResponse first = orderService.findAll(memberId, 0);
+
+        assertThat(first.orders()).hasSize(10).first().extracting(OrderResponse::orderNumber).isEqualTo(latest);
+        assertThat(first.hasNext()).isTrue();
+        assertThat(orderService.findAll(memberId, 1).orders()).hasSize(2);
+    }
+
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
         CyclicBarrier barrier = new CyclicBarrier(tasks.size());
         try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
