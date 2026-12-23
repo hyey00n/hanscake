@@ -1,5 +1,7 @@
 package com.caperie.product;
 
+import com.caperie.common.error.BusinessException;
+import com.caperie.common.error.ErrorCode;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,5 +18,11 @@ public class ProductService {
 
     public List<ProductSummaryResponse> findAll() {
         return productRepository.findAllByOrderById().stream().map(ProductSummaryResponse::from).toList();
+    }
+
+    public ProductDetailResponse findById(Long id) {
+        return productRepository.findById(id)
+                .map(ProductDetailResponse::from)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 }

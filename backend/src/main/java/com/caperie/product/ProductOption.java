@@ -28,4 +28,20 @@ public class ProductOption {
     public int getStock() {
         return stock;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public String getServes() {
+        return serves;
+    }
+
+    public int getPrice() {
+        return price;
+    }
 }
