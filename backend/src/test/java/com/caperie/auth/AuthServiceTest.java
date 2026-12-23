@@ -1,5 +1,11 @@
 package com.caperie.auth;
 
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.CyclicBarrier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -42,5 +48,28 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.signup(REQUEST))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.DUPLICATE_EMAIL));
+    }
+
+    @Test
+    void 같은_이메일로_동시에_가입하면_한_명만_성공하고_나머지는_중복으로_응답한다() throws Exception {
+        CyclicBarrier barrier = new CyclicBarrier(5);
+        Callable<String> signup = () -> {
+            barrier.await();
+            try {
+                authService.signup(REQUEST);
+                return "OK";
+            } catch (BusinessException e) {
+                return e.errorCode().name();
+            } catch (RuntimeException e) {
+                return e.getClass().getSimpleName();
+            }
+        };
+        try (ExecutorService executor = Executors.newFixedThreadPool(5)) {
+            List<String> results = executor.invokeAll(List.of(signup, signup, signup, signup, signup)).stream()
+                    .map(Future::resultNow).sorted().toList();
+
+            assertThat(results).containsExactly("DUPLICATE_EMAIL", "DUPLICATE_EMAIL", "DUPLICATE_EMAIL",
+                    "DUPLICATE_EMAIL", "OK");
+        }
     }
 }
