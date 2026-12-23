@@ -114,6 +114,26 @@ class OrderServiceTest {
         assertThat(stock()).isEqualTo(19);
     }
 
+    @Test
+    void 상품_가격이_바뀌어도_주문한_가격은_그대로다() {
+        String orderNumber = orderService.create(memberId, "key", cartOrder(memberId, 1));
+        jdbcTemplate.update("UPDATE product_option SET price = 1 WHERE id = ?", OPTION_ID);
+        try {
+            assertThat(orderService.find(memberId, orderNumber).items().get(0).unitPrice()).isEqualTo(64_000);
+        } finally {
+            jdbcTemplate.update("UPDATE product_option SET price = 64000 WHERE id = ?", OPTION_ID);
+        }
+    }
+
+    @Test
+    void 다른_회원의_주문은_주문번호를_알아도_볼_수_없다() {
+        String orderNumber = orderService.create(memberId, "key", cartOrder(memberId, 1));
+
+        assertThatThrownBy(() -> orderService.find(memberId + 1, orderNumber))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.errorCode()).isEqualTo(ErrorCode.ORDER_NOT_FOUND));
+    }
+
     private List<String> runTogether(List<Callable<String>> tasks) throws Exception {
         CyclicBarrier barrier = new CyclicBarrier(tasks.size());
         try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
