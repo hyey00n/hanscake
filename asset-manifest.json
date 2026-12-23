@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/hanscake/static/css/main.b1a4227f.css",
-    "main.js": "/hanscake/static/js/main.8124e3fd.js",
+    "main.js": "/hanscake/static/js/main.8c9c95b3.js",
     "static/media/mini_banner.png": "/hanscake/static/media/mini_banner.aeb6a1dfdd39d205cb78.png",
     "static/media/redvelvet.webp": "/hanscake/static/media/redvelvet.b948efcb2344e4b7b091.webp",
     "static/media/godiva.svg": "/hanscake/static/media/godiva.c6ab8813b0d47629c981.svg",
@@ -44,10 +44,10 @@
     "index.html": "/hanscake/index.html",
     "static/media/naver.svg": "/hanscake/static/media/naver.307bdbd517abdd36b3e5.svg",
     "main.b1a4227f.css.map": "/hanscake/static/css/main.b1a4227f.css.map",
-    "main.8124e3fd.js.map": "/hanscake/static/js/main.8124e3fd.js.map"
+    "main.8c9c95b3.js.map": "/hanscake/static/js/main.8c9c95b3.js.map"
   },
   "entrypoints": [
     "static/css/main.b1a4227f.css",
-    "static/js/main.8124e3fd.js"
+    "static/js/main.8c9c95b3.js"
   ]
 }
