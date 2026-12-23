@@ -49,4 +49,14 @@ class MemberControllerTest {
                 .andExpect(jsonPath("$.email").value("me@example.com"))
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
+
+    @Test
+    void 토큰이_없거나_잘못되면_공통_에러_형식으로_401을_응답한다() throws Exception {
+        mockMvc.perform(get("/api/v1/members/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mockMvc.perform(get("/api/v1/members/me").header("Authorization", "Bearer wrong"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
 }
