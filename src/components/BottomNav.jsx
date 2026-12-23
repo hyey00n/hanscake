@@ -1,12 +1,12 @@
 import React from 'react';
 import './BottomNav.css';
 import { ShoppingCart } from 'lucide-react';
-import homeIcon from '../assets/svg/home_off.svg';
-import homeActiveIcon from '../assets/svg/home_on.svg';
-import myIcon from '../assets/svg/mypage_off.svg';
-import myActiveIcon from '../assets/svg/mypage_on.svg';
-import eventIcon from '../assets/svg/event_off.svg';
-import eventActiveIcon from '../assets/svg/event_on.svg';
+import homeIcon from '../assets/icons/home_off.svg';
+import homeActiveIcon from '../assets/icons/home_on.svg';
+import myIcon from '../assets/icons/mypage_off.svg';
+import myActiveIcon from '../assets/icons/mypage_on.svg';
+import eventIcon from '../assets/icons/event_off.svg';
+import eventActiveIcon from '../assets/icons/event_on.svg';
 
 const BottomNav = ({ currentPage, onNavigate, totalPrice = 0, hasCartItems, onAddToCart, onBuyNow }) => {
   
