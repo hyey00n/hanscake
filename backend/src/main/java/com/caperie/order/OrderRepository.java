@@ -1,5 +1,7 @@
 package com.caperie.order;
 
+import java.time.Instant;
+import java.util.List;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.domain.Pageable;
@@ -20,4 +22,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Order o set o.status = :to where o.id = :id and o.status = :from")
     int changeStatus(Long id, OrderStatus from, OrderStatus to);
+
+    List<Order> findTop100ByStatusAndCreatedAtBeforeOrderById(OrderStatus status, Instant createdAt);
 }
