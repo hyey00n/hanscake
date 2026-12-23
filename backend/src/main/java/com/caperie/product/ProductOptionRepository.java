@@ -10,4 +10,8 @@ public interface ProductOptionRepository extends JpaRepository<ProductOption, Lo
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update ProductOption o set o.stock = o.stock - :quantity where o.id = :id and o.stock >= :quantity")
     int decreaseStock(Long id, int quantity);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update ProductOption o set o.stock = o.stock + :quantity where o.id = :id")
+    void increaseStock(Long id, int quantity);
 }

@@ -30,4 +30,12 @@ public class StockService {
                 .sorted(Comparator.comparing(StockItem::optionId))
                 .forEach(item -> decrease(item.optionId(), item.quantity()));
     }
+
+    /** 차감할 때와 같은 순서로 잠가 데드락을 피한다. */
+    @Transactional
+    public void increaseAll(List<StockItem> items) {
+        items.stream()
+                .sorted(Comparator.comparing(StockItem::optionId))
+                .forEach(item -> productOptionRepository.increaseStock(item.optionId(), item.quantity()));
+    }
 }
