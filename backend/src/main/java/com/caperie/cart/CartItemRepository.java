@@ -1,5 +1,7 @@
 package com.caperie.cart;
 
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -13,5 +15,12 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
     Optional<CartItem> findByIdAndMemberId(Long id, Long memberId);
 
-    Optional<CartItem> findByMemberIdAndProductOptionId(Long memberId, Long productOptionId);
+    /** 없으면 추가하고 있으면 수량을 더하는 일을 한 문장으로 처리한다. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(nativeQuery = true, value = """
+            INSERT INTO cart_item (member_id, product_option_id, quantity)
+            VALUES (:memberId, :optionId, :quantity)
+            ON DUPLICATE KEY UPDATE quantity = quantity + :quantity
+            """)
+    void addQuantity(Long memberId, Long optionId, int quantity);
 }
