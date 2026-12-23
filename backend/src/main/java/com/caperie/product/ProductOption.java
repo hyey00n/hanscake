@@ -1,5 +1,7 @@
 package com.caperie.product;
 
+import com.caperie.common.error.BusinessException;
+import com.caperie.common.error.ErrorCode;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -23,6 +25,13 @@ public class ProductOption {
     private int stock;
 
     protected ProductOption() {
+    }
+
+    public void decreaseStock(int quantity) {
+        if (stock < quantity) {
+            throw new BusinessException(ErrorCode.OUT_OF_STOCK);
+        }
+        stock -= quantity;
     }
 
     public int getStock() {
