@@ -17,19 +17,19 @@
 | 주문/결제 | 배송 정보 입력, 결제 수단 선택, 약관 동의 화면 |
 | 기타 | 로그인, 이벤트, 알림, 마이페이지 화면 |
 
-로그인과 결제는 서버 연동 없이 화면으로만 구성했습니다. 백엔드 API는 따로 개발 중이며 아직 화면과 연결하지 않았습니다.
+백엔드는 로컬에서만 실행합니다. 함께 실행하면 회원가입, 로그인, 장바구니, 주문, 모의 결제가 서버와 연동됩니다. 배포 주소는 서버 없이 화면만 둘러보는 데모이며, 실제 결제는 이루어지지 않습니다.
 
 ## 기술 스택
 
 - **프론트엔드:** React 19 (Create React App), CSS, lucide-react
-- **백엔드 (개발 중):** Java 21, Spring Boot 4, Spring Data JPA, MySQL 8, Gradle
+- **백엔드:** Java 21, Spring Boot 4, Spring Data JPA, MySQL 8, Gradle
 - **배포·테스트:** GitHub Actions, GitHub Pages
 
 ## 폴더 구조
 
 ```
 hanscake
-├── backend/                 # Spring Boot API 서버 (개발 중)
+├── backend/                 # Spring Boot API 서버
 │   ├── docker-compose.yml   # 로컬 MySQL
 │   └── src/main/java/com/caperie/
 │       ├── auth/            # 회원가입, 로그인
@@ -62,7 +62,13 @@ npm install
 npm start
 ```
 
-브라우저에서 http://localhost:3000 으로 접속합니다.
+브라우저에서 http://localhost:3000 으로 접속합니다. 이대로 실행하면 서버 없이 데모로 동작합니다.
+
+백엔드와 연결하려면 `frontend/.env.local`에 아래 내용을 넣고 다시 실행합니다.
+
+```
+REACT_APP_API_URL=http://localhost:8080
+```
 
 ### 백엔드
 
@@ -91,6 +97,7 @@ set -a; source .env; set +a
 | POST | `/api/v1/orders` | 필요 | 주문 생성 (`Idempotency-Key` 헤더 필요) |
 | GET | `/api/v1/orders`, `/api/v1/orders/{orderNumber}` | 필요 | 주문 목록, 상세 |
 | POST | `/api/v1/orders/{orderNumber}/cancel` | 필요 | 주문 취소 |
+| POST | `/api/v1/payments/confirm` | 필요 | 모의 결제 승인 |
 
 ## 트러블슈팅
 
@@ -104,7 +111,7 @@ set -a; source .env; set +a
 
 ### 백엔드에서 재현하고 해결한 문제
 
-MySQL 8.0에서 동시 요청 테스트로 재현하고, 같은 테스트로 해결을 확인했습니다. 원인과 과정은 이슈와 연결된 PR에 있습니다.
+운영 환경이 아니라 **로컬 MySQL 8.0**에서 재현한 문제만 적었습니다. 동시 요청이나 쿼리 수를 확인하는 테스트로 재현하고, 같은 테스트로 해결을 확인했습니다. 원인과 과정은 이슈와 연결된 PR에 있습니다.
 
 | 문제 | 수정 전 | 수정 후 | 해결 | 이슈 |
 |---|---|---|---|---|
@@ -114,7 +121,7 @@ MySQL 8.0에서 동시 요청 테스트로 재현하고, 같은 테스트로 해
 | 3개 주문을 동시에 5번 취소 | 재고 20 → 32 | 20 유지 | 조건부 상태 변경 | [#15](https://github.com/hyey00n/hanscake/issues/15) |
 | 상품 21개 목록 조회 | 쿼리 29번 | 쿼리 2번 | EntityGraph, BatchSize | [#22](https://github.com/hyey00n/hanscake/issues/22) |
 
-아직 재현하지 않은 항목은 이슈 제목에 `[예상]`으로 표시했습니다. 전체 목록은 [트러블슈팅 이슈](https://github.com/hyey00n/hanscake/issues?q=label%3A트러블슈팅)에 있습니다.
+전체 목록은 [트러블슈팅 이슈](https://github.com/hyey00n/hanscake/issues?q=label%3A트러블슈팅)에 있습니다.
 
 ## 배포
 
@@ -123,4 +130,4 @@ MySQL 8.0에서 동시 요청 테스트로 재현하고, 같은 테스트로 해
 ## 개선 예정
 
 - React Router를 적용해 새로고침해도 화면 유지
-- 상품 데이터를 API로 분리
+- 상품 상세 설명과 이미지도 API로 분리
