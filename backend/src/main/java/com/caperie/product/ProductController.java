@@ -1,5 +1,6 @@
 package com.caperie.product;
 
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,8 +18,10 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductSummaryResponse> findAll() {
-        return productService.findAll();
+    public List<ProductSummaryResponse> search(@RequestParam(required = false) String category,
+                                               @RequestParam(required = false) Long brandId,
+                                               @RequestParam(required = false) String badge) {
+        return productService.search(category, brandId, badge);
     }
 
     @GetMapping("/{id}")
