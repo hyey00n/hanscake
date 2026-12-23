@@ -18,13 +18,13 @@
 .brand-list:active { cursor: grabbing; }
 .brand-list li { flex-shrink: 0; min-width: 70px; width: 70px; height: 70px; border: 1px solid var(--color300); border-radius: 12px; overflow: hidden; scroll-snap-align: none; /* 스냅 제거 */
   pointer-events: none; }
-.twosome { background: url(../assets/logo/twosome.svg) no-repeat center/contain; }
-.starbucks { background: url(../assets/logo/starbucks.svg) no-repeat center/contain; background-color: #19654c; }
-.dessert39 { background: url(../assets/logo/dessert39.svg) no-repeat center/50%; }
-.bake { background: url(../assets/logo/bake.svg) no-repeat center/50%; background-color: #D4A373; }
-.godiva { background: url(../assets/logo/godiva.svg) no-repeat center/85%; }
-.breadco { background: url(../assets/logo/breadco.jpg) no-repeat center/90%; }
-.knotted { background: url(../assets/logo/knotted.jpeg) no-repeat center/105%; }
+.twosome { background: url(../assets/brands/twosome.svg) no-repeat center/contain; }
+.starbucks { background: url(../assets/brands/starbucks.svg) no-repeat center/contain; background-color: #19654c; }
+.dessert39 { background: url(../assets/brands/dessert39.svg) no-repeat center/50%; }
+.bake { background: url(../assets/brands/bake.svg) no-repeat center/50%; background-color: #D4A373; }
+.godiva { background: url(../assets/brands/godiva.svg) no-repeat center/85%; }
+.breadco { background: url(../assets/brands/breadco.jpg) no-repeat center/90%; }
+.knotted { background: url(../assets/brands/knotted.jpeg) no-repeat center/105%; }
 /* Sub Categories */
 .categories > .flex-between{padding: 0 16px;}
 .category-scroll { padding: 0 20px; display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scroll-snap-type: none; 

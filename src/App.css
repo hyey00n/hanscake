@@ -32,13 +32,13 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -0.5px; font-family: var(--heading); li
 .app-container { max-width: 940px; margin: 0 auto; display: flex; min-height: 100vh; }
 /* 왼쪽 섹션 - 고정 (로고, 버튼) */
 .left-section { flex: 1; color: white; align-items: center; gap: 20px; }
-.left-section .logo { width: 180px; height: 52px; background: url(../src/assets/svg/Capérie.svg) no-repeat center/cover; }
+.left-section .logo { width: 180px; height: 52px; background: url(../src/assets/icons/caperie-logo.svg) no-repeat center/cover; }
 .left-section h2 { color: #1A1D21; font-weight: 300; }
-.mini_banner { width: 300px; height: 300px; background: url(../src/assets/images/mini_banner.png) no-repeat center/cover; }
+.mini_banner { width: 300px; height: 300px; background: url(../src/assets/banners/mini_banner.png) no-repeat center/cover; }
 .app-buttons { gap: 12px; }
 .app-buttons p { background-color: white; color: #1A1D21; gap: 4px; border: 1px solid var(--color300); padding: 8px 16px; border-radius: 8px; }
-.google-button i { width: 24px; height: 24px; background: url(../src/assets/svg/google.svg) no-repeat center/cover; }
-.apple-button i { filter: brightness(0); width: 24px; height: 24px; background: url(../src/assets/svg/apple.svg) no-repeat center/cover; }
+.google-button i { width: 24px; height: 24px; background: url(../src/assets/icons/google.svg) no-repeat center/cover; }
+.apple-button i { filter: brightness(0); width: 24px; height: 24px; background: url(../src/assets/icons/apple.svg) no-repeat center/cover; }
 /* 오른쪽 섹션 - 스크롤되는 앱 */
 .right-section { flex: 1; background: white; overflow-y: auto; height: 100vh; }
 span, p { line-height: 1.6; font-weight: 300; }
