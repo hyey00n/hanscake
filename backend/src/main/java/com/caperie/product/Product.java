@@ -27,12 +27,16 @@ public class Product {
     private List<ProductOption> options = new ArrayList<>();
 
     private String name;
+    private String subtitle;
+    private String description;
     private String category;
     private String badge;
     private int originalPrice;
     private int basePrice;
     private String imageName;
     private String color;
+    private String storageInfo;
+    private String deliveryInfo;
 
     protected Product() {
     }
@@ -76,5 +80,25 @@ public class Product {
 
     public String getColor() {
         return color;
+    }
+
+    public String getSubtitle() {
+        return subtitle;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getStorageInfo() {
+        return storageInfo;
+    }
+
+    public String getDeliveryInfo() {
+        return deliveryInfo;
+    }
+
+    public List<ProductOption> getOptions() {
+        return options;
     }
 }
