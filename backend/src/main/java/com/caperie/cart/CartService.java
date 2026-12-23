@@ -25,4 +25,9 @@ public class CartService {
         }
         cartItemRepository.addQuantity(memberId, request.optionId(), request.quantity());
     }
+
+    @Transactional(readOnly = true)
+    public CartResponse find(Long memberId) {
+        return CartResponse.from(cartItemRepository.findByMemberIdOrderById(memberId));
+    }
 }

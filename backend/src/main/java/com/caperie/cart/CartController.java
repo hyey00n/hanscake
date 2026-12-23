@@ -1,5 +1,6 @@
 package com.caperie.cart;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import com.caperie.auth.LoginMember;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,11 @@ public class CartController {
 
     public CartController(CartService cartService) {
         this.cartService = cartService;
+    }
+
+    @GetMapping
+    public CartResponse find(@LoginMember Long memberId) {
+        return cartService.find(memberId);
     }
 
     @PostMapping("/items")

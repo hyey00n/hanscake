@@ -91,4 +91,14 @@ class CartServiceTest {
             return results;
         }
     }
+
+    @Test
+    void 장바구니_금액을_현재_가격으로_계산한다() {
+        cartService.add(memberId, new AddCartItemRequest(1L, 2));
+
+        CartResponse cart = cartService.find(memberId);
+
+        assertThat(cart.items()).singleElement().extracting(CartResponse.Item::name).isEqualTo("딸기 생크림 케이크");
+        assertThat(cart.price().totalAmount()).isEqualTo(64000 * 2);
+    }
 }
