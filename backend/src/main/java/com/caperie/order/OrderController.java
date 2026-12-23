@@ -1,5 +1,7 @@
 package com.caperie.order;
 
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import com.caperie.auth.LoginMember;
 import jakarta.validation.Valid;
@@ -27,6 +29,11 @@ public class OrderController {
                                       @RequestHeader("Idempotency-Key") UUID idempotencyKey,
                                       @Valid @RequestBody CreateOrderRequest request) {
         return new CreateOrderResponse(orderService.create(memberId, idempotencyKey.toString(), request));
+    }
+
+    @GetMapping("/{orderNumber}")
+    public OrderResponse find(@LoginMember Long memberId, @PathVariable String orderNumber) {
+        return orderService.find(memberId, orderNumber);
     }
 
     public record CreateOrderResponse(String orderNumber) {
