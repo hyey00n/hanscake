@@ -76,7 +76,7 @@ set -a; source .env; set +a
 ./gradlew bootRun
 ```
 
-테스트는 DB 없이 `./gradlew test`로 실행합니다.
+테스트는 MySQL을 켠 상태에서 `./gradlew test`로 실행합니다. 개발용과 분리된 `caperie_test` DB를 자동으로 만들어 씁니다.
 
 ## 트러블슈팅
 
