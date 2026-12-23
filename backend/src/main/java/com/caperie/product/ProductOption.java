@@ -44,4 +44,8 @@ public class ProductOption {
     public int getPrice() {
         return price;
     }
+
+    public Product getProduct() {
+        return product;
+    }
 }
