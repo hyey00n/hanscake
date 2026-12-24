@@ -11,7 +11,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/** 필터에서 난 인증 오류도 GlobalExceptionHandler를 거쳐 같은 형식으로 응답하게 넘긴다. */
+/** 로그인하지 않은 요청에 401 로 답한다. 다른 에러와 모양이 같도록 GlobalExceptionHandler 에 넘긴다. */
 @Component
 public class UnauthorizedEntryPoint implements AuthenticationEntryPoint {
 
