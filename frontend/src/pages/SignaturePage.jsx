@@ -2,6 +2,7 @@ import React from 'react';
 import './HomePage.css';
 import ProductInfo from '../components/ProductInfo';
 
+// 시그니처 화면. 받은 상품을 두 줄짜리 격자로 보여 주고, 누르면 상세 화면으로 간다
 const SignaturePage = ({ cakes, onCakeClick }) => {
 
   return (

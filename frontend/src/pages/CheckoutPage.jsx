@@ -4,7 +4,9 @@ import './CheckoutPage.css';
 import { isApiEnabled } from '../api/client';
 import { getOrderPrice } from '../utils/price';
 
+// 주문/결제 화면. 배송 정보, 결제 수단, 약관 동의를 받는다
 const CheckoutPage = ({ cartItems = [], onOrder }) => {
+  // 입력칸이 여러 개라 객체 하나에 모아 둔다
   const [deliveryInfo, setDeliveryInfo] = useState({
     name: '',
     phone: '',
@@ -13,8 +15,11 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
     message: ''
   });
 
+  // 주문을 보내는 중인지. 두 번 눌러도 주문이 한 번만 가게 한다
   const [isOrdering, setIsOrdering] = useState(false);
+  // 고른 결제 수단: 'card', 'kakao', 'toss'
   const [paymentMethod, setPaymentMethod] = useState('card');
+  // 약관마다 동의했는지 (true 면 동의)
   const [agreements, setAgreements] = useState({
     terms: false,
     privacy: false,
@@ -23,9 +28,10 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
 
   const { totalPrice, deliveryFee, finalPrice } = getOrderPrice(cartItems);
 
-  // 전체 동의 여부는 개별 항목에서 계산한다
+  // 전체 동의 여부는 개별 항목에서 계산한다. every: 모두 true 일 때만 true
   const agreedAll = Object.values(agreements).every(Boolean);
 
+  // 누른 약관 하나만 반대로 바꾼다. ...prev 는 나머지를 그대로 둔다는 뜻
   const handleAgreementChange = (key) => {
     setAgreements(prev => ({
       ...prev,
@@ -33,6 +39,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
     }));
   };
 
+  // 전체 동의를 누르면 세 약관을 한꺼번에 켜거나 끈다
   const handleAgreeAll = () => {
     const newValue = !agreedAll;
     setAgreements({
@@ -42,20 +49,25 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
     });
   };
 
+  // 결제하기를 눌렀을 때 실행된다
   const handleSubmit = async (e) => {
+    // 폼을 제출하면 페이지가 새로고침되는 기본 동작을 막는다
     e.preventDefault();
     if (!agreedAll) {
       alert('필수 약관에 모두 동의해주세요.');
       return;
     }
     
+    // 서버 없이 보는 데모에서는 안내만 띄우고 끝낸다
     if (!isApiEnabled()) {
       alert(`주문이 완료되었습니다!\n총 ${finalPrice.toLocaleString()}원`);
       return;
     }
 
+    // 이미 보내는 중이면 다시 보내지 않는다
     if (isOrdering) return;
     setIsOrdering(true);
+    // await: 주문과 결제가 끝날 때까지 기다린다. 실패하면 null 이 온다
     const paidAmount = await onOrder(deliveryInfo);
     setIsOrdering(false);
     if (paidAmount !== null) alert(`주문이 완료되었습니다!\n총 ${paidAmount.toLocaleString()}원`);
@@ -64,7 +76,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
   return (
     <div className="checkout-page">
       <form id="checkout-form" onSubmit={handleSubmit}>
-        {/* Order Items */}
+        {/* 주문 상품 */}
         <section className="checkout-section">
           <h2 className="section-title">주문 상품</h2>
           <div className="order-items">
@@ -87,7 +99,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
           </div>
         </section>
 
-        {/* Delivery Info */}
+        {/* 배송 정보: 입력할 때마다 deliveryInfo 에서 그 칸만 바꾼다 */}
         <section className="checkout-section">
           <h2 className="section-title">배송 정보</h2>
           <div className="form-group">
@@ -141,7 +153,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
           </div>
         </section>
 
-        {/* Payment Method */}
+        {/* 결제 수단. type="button" 이 없으면 누를 때 폼이 제출된다 */}
         <section className="checkout-section">
           <h2 className="section-title">결제 수단</h2>
           <div className="payment-methods">
@@ -175,7 +187,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
           </div>
         </section>
 
-        {/* Price Summary */}
+        {/* 결제 금액 */}
         <section className="checkout-section">
           <h2 className="section-title">결제 금액</h2>
           <div className="price-summary">
@@ -194,7 +206,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
           </div>
         </section>
 
-        {/* Agreements */}
+        {/* 약관 동의 */}
         <section className="checkout-section">
           <div className="agreement-all">
             <label className="checkbox-label">
@@ -253,7 +265,7 @@ const CheckoutPage = ({ cartItems = [], onOrder }) => {
           </div>
         </section>
 
-        {/* 하단 여백 */}
+        {/* 아래 메뉴에 내용이 가려지지 않게 비워 두는 공간 */}
         <div style={{ height: '80px' }}></div>
       </form>
     </div>

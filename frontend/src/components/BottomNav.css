@@ -1,4 +1,4 @@
-/* BottomNav.css */
+/* 화면 아래 메뉴의 모양 */
 .bottom-nav { position: sticky;  bottom: 0; background: white; border-top: 1px solid #e0e0e0; z-index: 1000; padding-bottom: env(safe-area-inset-bottom); }
 /* 나머지는 그대로... */
 .nav-buttons { display: flex; justify-content: space-around; padding: 8px 0; }

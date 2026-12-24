@@ -1,4 +1,4 @@
-// 이미지 import (camelCase)
+// 케이크 사진 파일을 불러온다. 앞의 이름을 아래 상품의 image 에 넣어 쓴다
 import strawberryTart from '../assets/cakes/strawberry-tart.webp';
 import strawberryShort from '../assets/cakes/strawberry-short.webp';
 import strawberryCream from '../assets/cakes/strawberry-cream.webp';
@@ -20,6 +20,13 @@ import redvelvet from '../assets/cakes/redvelvet.webp';
 import cherryTart from '../assets/cakes/cherry-tart.webp';
 import caramelTart from '../assets/cakes/caramel-tart.webp';
 import potatoCake from '../assets/cakes/potato-cake.webp';
+
+// 상품 하나에 들어 있는 값
+// id: 상품 번호(겹치면 안 된다) / brand: 브랜드 / name, title: 상품 이름 / subtitle: 짧은 소개 / description: 자세한 설명
+// badge: 배지 색을 정하는 이름 / badgeText: 배지에 보이는 글자 / category: 종류
+// rating: 별점 / reviewCount: 후기 개수 / originalPrice: 정가 / price: 2호 판매 가격
+// image: 사진 / color: 사진 뒤 배경색 / features: 특징 / storage: 보관 방법 / delivery: 배송 안내
+// relatedProducts: 추천할 다른 상품의 번호
 
 // 1. 시그니처 케이크 (가장 예쁜 측면 케이크들)
 export const signatureCakesData = [
@@ -579,19 +586,19 @@ export const topViewCakesData = [
   },
 ];
 
-// 모든 케이크 데이터 통합 (검색/필터용)
+// 위의 세 목록을 하나로 합친다. ...은 배열 안의 값을 꺼내 펼친다는 뜻
 export const allCakesData = [
   ...signatureCakesData,
   ...newProductsData,
   ...topViewCakesData
 ];
 
-// ID로 케이크 찾기 헬퍼 함수
+// 상품 번호로 케이크 하나를 찾는다
 export const getCakeById = (id) => {
   return allCakesData.find(cake => cake.id === id);
 };
 
-// 관련 상품 가져오기 헬퍼 함수
+// 상품 번호 여러 개로 추천 상품들을 찾는다. filter(Boolean) 은 못 찾은 빈 값을 빼 준다
 export const getRelatedCakes = (productIds) => {
   return productIds.map(id => getCakeById(id)).filter(Boolean);
 };
