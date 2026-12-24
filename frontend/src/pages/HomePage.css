@@ -1,4 +1,4 @@
-/* Hero Banner */
+/* 맨 위 큰 배너 */
 .hero-banner { position: relative; width: 100%; height: 250px; overflow: hidden; margin-bottom: 20px; }
 .hero-banner img { width: 100%; height: 100%; object-fit: cover; }
 .hero-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to right, rgba(0,0,0,0.6), transparent); padding: 0 16px; z-index: 2; }
@@ -25,7 +25,7 @@
 .godiva { background: url(../assets/brands/godiva.svg) no-repeat center/85%; }
 .breadco { background: url(../assets/brands/breadco.jpg) no-repeat center/90%; }
 .knotted { background: url(../assets/brands/knotted.jpeg) no-repeat center/105%; }
-/* Sub Categories */
+/* 추천 상품 목록 */
 .categories > .flex-between{padding: 0 16px;}
 .category-scroll { padding: 0 20px; display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scroll-snap-type: none; 
   -webkit-overflow-scrolling: touch; width: 100%; touch-action: pan-x; -ms-overflow-style: none; scrollbar-width: none; scroll-behavior: auto; 
@@ -35,9 +35,9 @@
 .category-item { color: var(--color900); flex-shrink: 0; scroll-snap-align: none; /* 스냅 제거 */
   text-align: left; cursor: pointer; transition: transform 0.3s ease; font-size: 14px; pointer-events: auto; }
 .category-image { width: 180px; height: 180px; border: 1px solid var(--color200); }
-/* Sections */
+/* 구역 공통 */
 .new-section, .reviews-section { padding: 20px 16px; }
-/* Cake Grid */
+/* 상품 격자 */
 .cake-grid { gap: 16px; }
 .cake-card { position: relative; align-items: center; gap: 8px; background: white; overflow: hidden; cursor: pointer; transition: all 0.3s ease; }
 .badge { position: absolute; top: 0px; left: 0px; color: white; font-size: 12px; display: inline-block; padding: 2px 4px; z-index: 2; min-width: 40px; text-align: center; }
@@ -52,7 +52,7 @@
 .cake-rating { align-items: center; gap: 4px; }
 .cake-sale { font-size: 14px; font-weight: 300; color: var(--color600); text-decoration: line-through; }
 .cake-price { font-size: 18px; font-weight: 700; color: var(--main100); }
-/* Reviews */
+/* 후기 */
 .review-grid { display: grid; gap: 16px; }
 .review-card { border: 1px solid var(--color200); padding: 16px 14px; display: flex; gap: 10px; transition: all 0.3s ease; }
 .review-image { flex-shrink: 0; width: 100px; height: 100px; overflow: hidden; }
@@ -60,11 +60,11 @@
 .review-user { font-size: 16px; color: var(--main700); }
 .review-rating { display: flex; gap: 2px; }
 .review-comment, .review-date { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* home-footer */
+/* 맨 아래 회사 정보 */
 .home-footer { background-color: var(--color800); padding: 30px 16px; color: var(--color500); font-size: 14px; }
-/* signature-page */
+/* 시그니처 화면 */
 .signature-page { padding: 20px 16px; }
-/* Animations */
+/* 움직이는 효과 */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }

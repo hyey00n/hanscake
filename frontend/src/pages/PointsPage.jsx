@@ -2,7 +2,9 @@ import React from 'react';
 import { User, Heart, ShoppingBag, Settings, ChevronRight, Gift } from 'lucide-react';
 import './PointsPage.css';
 
+// 마이 화면. 로그인했는지에 따라 인사말이 달라진다
 const PointsPage = ({ isLoggedIn }) => {
+  // 메뉴를 배열로 만들어 두면 아래에서 map 으로 한 번에 그릴 수 있다
   const menuItems = [
     { icon: ShoppingBag, label: '주문 내역', page: 'orders' },
     { icon: Heart, label: '찜한 상품', page: 'wishlist' },
@@ -12,7 +14,7 @@ const PointsPage = ({ isLoggedIn }) => {
 
   return (
     <div className="points-page">
-      {/* User Profile */}
+      {/* 내 정보 */}
       <div className="user-profile">
         <div className="profile-avatar">
           <User size={40} />
@@ -23,7 +25,7 @@ const PointsPage = ({ isLoggedIn }) => {
         </div>
       </div>
 
-      {/* Points Card */}
+      {/* 적립금과 쿠폰 */}
       <div className="points-card">
         <div className="points-item">
           <span className="points-label">적립금</span>
@@ -36,9 +38,10 @@ const PointsPage = ({ isLoggedIn }) => {
         </div>
       </div>
 
-      {/* Menu */}
+      {/* 메뉴 목록 */}
       <div className="menu-section">
         {menuItems.map((item, index) => {
+          // 컴포넌트로 쓰려면 이름이 대문자로 시작해야 해서 Icon 에 담는다
           const Icon = item.icon;
           return (
             <button key={index} className="menu-item">

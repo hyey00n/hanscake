@@ -1,7 +1,9 @@
 import React from 'react';
 import './EventPage.css';
 
+// 이벤트 화면
 const EventPage = () => {
+  // 화면에 보여 줄 이벤트 목록. badge 는 색을 정하는 이름, badgeText 는 보이는 글자
   const events = [
     {
       id: 1,

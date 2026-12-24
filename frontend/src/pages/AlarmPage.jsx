@@ -2,7 +2,9 @@ import React from 'react';
 import { Bell, Package, Gift } from 'lucide-react';
 import './AlarmPage.css';
 
+// 알림 화면. 로그인해야 알림 목록이 보인다
 const AlarmPage = ({ onPageChange, isLoggedIn }) => {
+  // 화면에 보여 줄 예시 알림. icon 에는 아이콘 컴포넌트를 그대로 넣어 둔다
   const notifications = [
     {
       id: 1,
@@ -36,6 +38,7 @@ const AlarmPage = ({ onPageChange, isLoggedIn }) => {
   return (
     <div className="alarm-page">
 
+      {/* 로그인하지 않았으면 안내를, 했으면 알림 목록을 보여 준다 */}
       {!isLoggedIn ? (
         <div className="empty-state">
           <Bell size={48} color="#FF6B6B" />
@@ -46,6 +49,7 @@ const AlarmPage = ({ onPageChange, isLoggedIn }) => {
       ) : (
         <div className="notification-list">
           {notifications.map((noti) => {
+            // 컴포넌트로 쓰려면 이름이 대문자로 시작해야 해서 Icon 에 담는다
             const Icon = noti.icon;
             return (
               <div key={noti.id} className={`notification-item ${noti.isNew ? 'new' : ''}`}>
@@ -57,6 +61,7 @@ const AlarmPage = ({ onPageChange, isLoggedIn }) => {
                   <p>{noti.message}</p>
                   <span className="notification-time">{noti.time}</span>
                 </div>
+                {/* 새 알림에만 점을 표시한다 */}
                 {noti.isNew && <div className="new-badge"></div>}
               </div>
             );
