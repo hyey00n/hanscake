@@ -2,7 +2,7 @@ package com.caperie.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/** 화면이 구분해야 하는 에러 종류. 기능을 만들 때 필요한 값만 추가한다. */
+/** 에러 종류 모음. 이름, 상태 번호, 화면에 보여 줄 메시지를 한곳에 모아 둔다. */
 public enum ErrorCode {
 
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값을 확인해주세요."),
