@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 
+/** 주문에 들어 있는 상품 한 줄. 주문한 때의 이름과 가격을 복사해 두어, 나중에 상품이 바뀌어도 주문 내역은 그대로다. */
 @Entity
 public class OrderItem {
 
@@ -15,6 +16,7 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // 어느 주문에 들어 있는지.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Order order;
 
@@ -24,9 +26,11 @@ public class OrderItem {
     private int unitPrice;
     private int quantity;
 
+    // JPA 가 DB 값으로 객체를 만들 때 쓰는 빈 생성자.
     protected OrderItem() {
     }
 
+    // 지금의 상품 정보를 복사해서 담는다.
     OrderItem(Order order, ProductOption option, int quantity) {
         this.order = order;
         this.productOptionId = option.getId();
@@ -36,6 +40,7 @@ public class OrderItem {
         this.quantity = quantity;
     }
 
+    // 아래는 값을 꺼내 보는 메서드(getter).
     public Long getProductOptionId() {
         return productOptionId;
     }

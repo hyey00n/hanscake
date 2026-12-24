@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
-/** 토큰에 담긴 회원 ID를 컨트롤러 파라미터(Long)로 받는다. */
+/** 컨트롤러에서 @LoginMember Long memberId 라고 쓰면, 토큰에 담긴 회원 번호를 넣어 준다. */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
 @AuthenticationPrincipal(expression = "T(java.lang.Long).valueOf(subject)")

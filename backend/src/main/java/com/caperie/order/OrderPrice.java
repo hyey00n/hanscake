@@ -1,6 +1,6 @@
 package com.caperie.order;
 
-/** 상품 금액으로 배송비와 총액을 계산한다. 5만 원 이상이면 무료배송이다. */
+/** 상품 금액으로 배송비와 총 금액을 계산한다. 5만 원 이상이면 무료배송, 아니면 3,000원이다. */
 public record OrderPrice(int itemsAmount, int deliveryFee, int totalAmount) {
 
     private static final int FREE_DELIVERY_AMOUNT = 50_000;
