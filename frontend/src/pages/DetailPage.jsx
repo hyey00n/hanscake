@@ -4,6 +4,7 @@ import './DetailPage.css';
 import { getRelatedCakes } from '../data/cakesData';
 import { getSizeOptions, getSizeOption } from '../utils/price';
 
+// 상품 상세 화면. 수량과 사이즈는 아래 메뉴(BottomNav)의 총 금액에도 필요해서 부모인 App 이 가지고 있다
 const DetailPage = ({ 
   cake, 
   quantity,
@@ -12,12 +13,16 @@ const DetailPage = ({
   setSelectedSize,
   onCakeClick,
 }) => {
+  // 지금 열린 탭: 'info'(상품정보) 또는 'reviews'(후기). 이 화면에서만 쓰므로 여기에 둔다
   const [activeTab, setActiveTab] = useState('info');
 
+  // cake?.relatedProducts: cake 가 없어도 오류를 내지 않는다. || [] 는 값이 없으면 빈 배열을 쓴다는 뜻
   const relatedCakes = getRelatedCakes(cake?.relatedProducts || []);
 
+  // 기준 가격으로 1호, 2호, 3호의 가격을 만든다
   const sizeOptions = getSizeOptions(cake.price);
 
+  // 화면에 보여 줄 예시 후기 (서버에서 받은 값이 아니다)
   const reviews = [
     {
       id: 1,
@@ -37,6 +42,7 @@ const DetailPage = ({
     }
   ];
 
+  // 수량 바꾸기. 1보다 작아지지 않게 막는다
   const handleQuantityChange = (type) => {
     if (type === 'minus' && quantity > 1) {
       setQuantity(quantity - 1);
@@ -45,11 +51,12 @@ const DetailPage = ({
     }
   };
 
+  // 총 금액은 state 로 저장하지 않고 그릴 때마다 계산한다. 사이즈나 수량이 바뀌면 저절로 맞는다
   const totalPrice = getSizeOption(cake.price, selectedSize).price * quantity;
 
   return (
     <div className="detail-page">
-      {/* Product Images */}
+      {/* 상품 사진 */}
       <div className="product-images">
         <div className="main-image">
           <img src={cake?.image} alt={cake?.name} />
@@ -64,7 +71,7 @@ const DetailPage = ({
         </div>
       </div>
 
-      {/* Product Info */}
+      {/* 상품 정보 */}
       <div className="product-info">
         <div className="product-header">
           <div className="product-meta">
@@ -79,7 +86,7 @@ const DetailPage = ({
           <p className="product-description">{cake?.description}</p>
         </div>
 
-        {/* Size Options */}
+        {/* 사이즈 고르기: 고른 버튼에만 active 클래스를 붙여 색을 바꾼다 */}
         <div className="option-section">
           <h3 className="option-title">사이즈 선택</h3>
           <div className="size-options">
@@ -99,7 +106,7 @@ const DetailPage = ({
           </div>
         </div>
 
-        {/* Quantity */}
+        {/* 수량 고르기: 1개일 때는 빼기 버튼을 누를 수 없다 */}
         <div className="quantity-section">
           <h3 className="option-title">수량</h3>
           <div className="quantity-control">
@@ -113,13 +120,13 @@ const DetailPage = ({
           </div>
         </div>
 
-        {/* Total Price Display */}
+        {/* 총 금액 */}
         <div className="total-price-section">
           <div className="total-label">총 금액</div>
           <div className="total-amount">{totalPrice.toLocaleString()}원</div>
         </div>
 
-        {/* Tabs */}
+        {/* 탭 버튼 */}
         <div className="tabs">
           <button
             className={`tab ${activeTab === 'info' ? 'active' : ''}`}
@@ -135,7 +142,7 @@ const DetailPage = ({
           </button>
         </div>
 
-        {/* Tab Content */}
+        {/* 탭 내용: && 앞의 조건이 맞을 때만 뒤의 화면을 보여 준다 */}
         <div className="tab-content">
           {activeTab === 'info' && (
             <div className="info-content">
@@ -164,6 +171,7 @@ const DetailPage = ({
                 <div className="rating-overview">
                   <div className="rating-score">{cake?.rating}</div>
                   <div className="rating-stars">
+                    {/* 별 5개를 그리려고 빈 칸 5개짜리 배열을 만들어 돌린다 */}
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={20} fill="#FFD700" color="#FFD700" />
                     ))}
@@ -194,7 +202,7 @@ const DetailPage = ({
           )}
         </div>
 
-        {/* Related Products */}
+        {/* 추천 상품: 누르면 그 상품의 상세로 바뀐다 */}
         <div className="related-section">
           <h3>이런 케이크는 어떠세요?</h3>
           <div className="related-grid">
@@ -211,7 +219,7 @@ const DetailPage = ({
         </div>
       </div>
 
-      {/* 하단 여백 (BottomNav 공간 확보) */}
+      {/* 아래 메뉴에 내용이 가려지지 않게 비워 두는 공간 */}
       <div style={{ height: '100px' }}></div>
     </div>
   );
