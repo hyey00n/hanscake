@@ -7,19 +7,11 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="카페리 — 케이크, 타르트, 무스 등 다양한 홀디저트를 엄선해 제공하는 홀디저트 전문 플랫폼. 특별한 날을 더 달콤하게." />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
+    <!-- manifest.json: 휴대폰 홈 화면에 앱처럼 추가할 때 쓰는 이름과 아이콘 정보 -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
+      %PUBLIC_URL% 은 빌드할 때 public 폴더의 주소로 바뀐다.
+      사이트가 /hanscake/ 처럼 하위 주소에 올라가도 파일을 잘 찾게 해 준다.
     -->
     <title>Caperie</title>
   </head>
@@ -27,14 +19,8 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
+      리액트가 위의 <div id="root"> 안에 화면을 그린다. (src/index.js)
+      이 파일만 브라우저로 열면 빈 화면이 보인다. 개발할 때는 npm start, 배포용으로 만들 때는 npm run build 를 실행한다.
     -->
   </body>
 </html>

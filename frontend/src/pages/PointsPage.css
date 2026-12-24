@@ -1,4 +1,4 @@
-/* PointsPage.css */
+/* 마이 화면의 모양 */
 
 .points-page { min-height: 100vh; padding-bottom: 100px; }
 .user-profile { background: linear-gradient(135deg, var(--main100) 0%, var(--main400) 100%); padding: 40px 16px; text-align: center; color: white; }

@@ -8,14 +8,14 @@
   --main100: #FF552E; --main200: #F5EDE4; --main300: #FFA500; --main400: #FF8A65; --color900: #1A1D21; --color800: #333333; --color700: #5F616D; --color600: #868793; --color500: #979AA3; --color400: #B6B7BE; --color300: #D9DBE0; --color200: #EFEFEF; --color100: #F5F5F5; --heading: 'Pretendard', -apple-system, sans-serif; --body: 'Pretendard', -apple-system, sans-serif; /* 레이아웃 */
   --max-width: 940px; --header-height: 56px; /* 간격 - Spacing */
   --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 40px; --space-3xl: 48px; }
-/* Flexbox */
+/* 가로·세로 정렬(flex) 모음 */
 .flex { display: flex; }
 .flex-center { display: flex; align-items: center; justify-content: center; }
 .flex-between { display: flex; align-items: center; justify-content: space-between; }
 .flex-column { display: flex; flex-direction: column; justify-content: center}
 .flex-row { display: flex; flex-direction: row; }
 .flex-col { display: flex; flex-direction: column; }
-/* Grid */
+/* 격자(grid) 정렬 모음 */
 .grid { display: grid; }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -64,8 +64,8 @@ img { max-width: 100%; display: block;    -webkit-user-drag: none;
 }
   .right-section { height: auto; }
 }
-/* Selection */::selection { background: #D4A574; color: white; }
-/* Animations */
+/* 마우스로 글자를 선택했을 때의 색 */::selection { background: #D4A574; color: white; }
+/* 움직이는 효과 */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

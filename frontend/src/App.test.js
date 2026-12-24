@@ -1,11 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
+// 테스트 환경에는 알림창과 스크롤이 없어서 가짜 함수로 바꿔 둔다
 beforeAll(() => {
   window.alert = jest.fn();
   window.scrollTo = jest.fn();
 });
 
+// 홈의 첫 번째 신상품을 눌러 상세 화면으로 간다
 const openFirstNewCake = (container) =>
   fireEvent.click(container.querySelector('.cake-card'));
 
