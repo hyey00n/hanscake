@@ -11,17 +11,21 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hibernate.annotations.BatchSize;
 
+/** 케이크 상품. 사이즈별 가격과 재고는 ProductOption 에 따로 있다. */
 @Entity
 public class Product {
 
+    // 번호는 저장할 때 DB 가 자동으로 붙여 준다.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // 여러 상품이 브랜드 하나에 속한다. LAZY 는 실제로 쓸 때 DB 에서 가져오라는 뜻이다.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Brand brand;
 
-    // 옵션을 조인하면 행이 늘어나므로 IN 쿼리로 모아서 조회한다.
+    // 상품 하나에 사이즈 옵션이 여러 개 있다.
+    // 상품마다 따로 조회하면 느리므로, 상품 100개의 옵션까지 한 번에 모아서 가져온다.
     @BatchSize(size = 100)
     @OneToMany(mappedBy = "product")
     private List<ProductOption> options = new ArrayList<>();
@@ -31,6 +35,7 @@ public class Product {
     private String description;
     private String category;
     private String badge;
+    // 정가와, 기준이 되는 2호의 판매 가격.
     private int originalPrice;
     private int basePrice;
     private String imageName;
@@ -38,6 +43,7 @@ public class Product {
     private String storageInfo;
     private String deliveryInfo;
 
+    // JPA 가 DB 값으로 객체를 만들 때 쓰는 빈 생성자.
     protected Product() {
     }
 
@@ -46,6 +52,7 @@ public class Product {
         return options.stream().allMatch(option -> option.getStock() == 0);
     }
 
+    // 아래는 값을 꺼내 보는 메서드(getter).
     public Long getId() {
         return id;
     }

@@ -2,7 +2,7 @@ package com.caperie.payment;
 
 import org.springframework.stereotype.Component;
 
-/** 항상 승인하는 모의 결제. 실제 돈은 오가지 않는다. */
+/** 연습용 가짜 결제. 항상 성공하고 실제 돈은 나가지 않는다. */
 @Component
 public class MockPaymentGateway implements PaymentGateway {
 
